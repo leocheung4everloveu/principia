@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "principia"
+version = "0.1.0"
+description = "First-principles, zero-skip paper replications of frontier LLMs: from-scratch Python/PyTorch labs, break-it failure tests, and honest mistake logs."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+torch = [
+    "numpy>=1.23",
+    "torch>=2.1",
+]
+viz = [
+    "matplotlib>=3.7",
+]
+dev = [
+    "pytest>=7.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tracks"]
+python_files = ["test_*.py"]
+addopts = "-q"
