@@ -1,0 +1,166 @@
+{
+  "exp_a": {
+    "config": {
+      "dim": 32,
+      "kappa": 200.0,
+      "steps": 180,
+      "seed": 42
+    },
+    "axis_aligned_final": {
+      "SGD+Momentum": 1.4354352373402435e-08,
+      "AdamW": 0.0003450056829024106,
+      "Muon (5-step BF16 NS)": 0.1500416100025177
+    },
+    "rotated_final": {
+      "SGD+Momentum": 2.3566507079131327e-10,
+      "AdamW": 12.81669807434082,
+      "Muon (5-step BF16 NS)": 0.08651059865951538
+    },
+    "init_loss": 17951.994140625
+  },
+  "exp_b": {
+    "swamping": {
+      "pure_bf16_start": 0.9489752650260925,
+      "pure_bf16_end": 0.9489752650260925,
+      "mixed_fp32_master_start": 0.9489752650260925,
+      "mixed_fp32_master_end": 0.023356400430202484
+    },
+    "top1_flip_sweep": [
+      {
+        "margin": 0.005,
+        "bf16_gemm_flip_rate": 0.7575,
+        "bf16_round_tie_or_flip_rate": 0.845,
+        "fp32_head_flip_rate": 0.0125
+      },
+      {
+        "margin": 0.015,
+        "bf16_gemm_flip_rate": 0.6675,
+        "bf16_round_tie_or_flip_rate": 0.69,
+        "fp32_head_flip_rate": 0.0
+      },
+      {
+        "margin": 0.03,
+        "bf16_gemm_flip_rate": 0.4875,
+        "bf16_round_tie_or_flip_rate": 0.38,
+        "fp32_head_flip_rate": 0.0
+      },
+      {
+        "margin": 0.05,
+        "bf16_gemm_flip_rate": 0.28,
+        "bf16_round_tie_or_flip_rate": 0.2275,
+        "fp32_head_flip_rate": 0.0
+      },
+      {
+        "margin": 0.08,
+        "bf16_gemm_flip_rate": 0.07,
+        "bf16_round_tie_or_flip_rate": 0.0,
+        "fp32_head_flip_rate": 0.0
+      },
+      {
+        "margin": 0.12,
+        "bf16_gemm_flip_rate": 0.0,
+        "bf16_round_tie_or_flip_rate": 0.0,
+        "fp32_head_flip_rate": 0.0
+      },
+      {
+        "margin": 0.2,
+        "bf16_gemm_flip_rate": 0.0,
+        "bf16_round_tie_or_flip_rate": 0.0,
+        "fp32_head_flip_rate": 0.0
+      }
+    ]
+  },
+  "exp_c": {
+    "config": {
+      "d": 2048,
+      "dtype": "float32",
+      "repeats": 9
+    },
+    "empirical_peak_gflops": 66.8383410176366,
+    "empirical_bw_gbs": 4.978056899767761,
+    "empirical_ridge_point": 13.426592416160364,
+    "per_token_speedup_b1_to_bmax": 26.87940864563354,
+    "rows": [
+      {
+        "B": 1.0,
+        "intensity_flop_per_byte": 0.4995121951219512,
+        "median_ms": 3.37352511996869,
+        "ms_per_token": 3.37352511996869,
+        "achieved_gflops": 2.486600129444969,
+        "achieved_gbs": 4.978056899767761
+      },
+      {
+        "B": 2.0,
+        "intensity_flop_per_byte": 0.9980506822612085,
+        "median_ms": 5.445049624540843,
+        "ms_per_token": 2.7225248122704215,
+        "achieved_gflops": 3.081186978422579,
+        "achieved_gbs": 3.087204921739811
+      },
+      {
+        "B": 4.0,
+        "intensity_flop_per_byte": 1.9922178988326849,
+        "median_ms": 3.656975874037016,
+        "ms_per_token": 0.914243968509254,
+        "achieved_gflops": 9.175458946344792,
+        "achieved_gbs": 4.605650291426976
+      },
+      {
+        "B": 8.0,
+        "intensity_flop_per_byte": 3.9689922480620154,
+        "median_ms": 4.364090251328889,
+        "ms_per_token": 0.5455112814161112,
+        "achieved_gflops": 15.377515160133314,
+        "achieved_gbs": 3.8744129993304637
+      },
+      {
+        "B": 16.0,
+        "intensity_flop_per_byte": 7.876923076923077,
+        "median_ms": 5.01530924520921,
+        "ms_per_token": 0.3134568278255756,
+        "achieved_gflops": 26.761605603524696,
+        "achieved_gbs": 3.397469461384971
+      },
+      {
+        "B": 32.0,
+        "intensity_flop_per_byte": 15.515151515151516,
+        "median_ms": 6.10566875548102,
+        "ms_per_token": 0.19080214860878186,
+        "achieved_gflops": 43.96495564208708,
+        "achieved_gbs": 2.833678781618893
+      },
+      {
+        "B": 64.0,
+        "intensity_flop_per_byte": 30.11764705882353,
+        "median_ms": 9.939562994986773,
+        "ms_per_token": 0.15530567179666832,
+        "achieved_gflops": 54.01353281535437,
+        "achieved_gbs": 1.793418081759813
+      },
+      {
+        "B": 128.0,
+        "intensity_flop_per_byte": 56.888888888888886,
+        "median_ms": 18.540986988227814,
+        "ms_per_token": 0.1448514608455298,
+        "achieved_gflops": 57.911794268651846,
+        "achieved_gbs": 1.0179807586286458
+      },
+      {
+        "B": 256.0,
+        "intensity_flop_per_byte": 102.4,
+        "median_ms": 41.53876949567348,
+        "ms_per_token": 0.16226081834247452,
+        "achieved_gflops": 51.69829713476885,
+        "achieved_gbs": 0.5048661829567271
+      },
+      {
+        "B": 512.0,
+        "intensity_flop_per_byte": 170.66666666666666,
+        "median_ms": 64.25903501803987,
+        "ms_per_token": 0.12550592776960912,
+        "achieved_gflops": 66.8383410176366,
+        "achieved_gbs": 0.39163090440021436
+      }
+    ]
+  }
+}
