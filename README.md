@@ -27,6 +27,7 @@
 | Track / Unit | 主题 | 核心一手论文锚点 | 双层代码 | 实测图 & 错题本 |
 | :--- | :--- | :--- | :---: | :---: |
 | [`T00/001`](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/README.md) | **高维空间几何、Toy Superposition、Newton–Schulz 正交化与秩-1 方向消融** | Vershynin (2018); Elhage et al. (2022, Anthropic); Jordan (2024, Muon); Arditi et al. (2024) | [Pure Py](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/pure_python_labs.py) · [PyTorch](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/pytorch_replication.py) | [MISTAKES.md](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/MISTAKES.md) |
+| [`T00/002`](./tracks/T00_primitives/002_info_theory_kl_and_bayes/README.md) | **信息论公理、前/反向 KL 动力学、Schulman $k_1/k_2/k_3$ 梯度陷阱与稀缺基率验证器极限** | Shannon (1948); Cover & Thomas (2006); Schulman (2020); Gu et al. (2024, MiniLLM); DeepSeekMath (2024) | [Pure Py](./tracks/T00_primitives/002_info_theory_kl_and_bayes/pure_python_labs.py) · [PyTorch](./tracks/T00_primitives/002_info_theory_kl_and_bayes/pytorch_replication.py) | [MISTAKES.md](./tracks/T00_primitives/002_info_theory_kl_and_bayes/MISTAKES.md) |
 
 ---
 

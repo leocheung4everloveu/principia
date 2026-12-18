@@ -8,7 +8,7 @@
 
 ### `T00_primitives` — 数理、优化几何、浮点物理与评测地基
 - [x] **`001_high_dim_geometry_svd_ns`**：高维球面测度集中、Toy Superposition、SVD 条件数、Cubic vs Muon Quintic Newton–Schulz、秩-1 正交消融与非正交误伤
-- [ ] **`002_info_theory_kl_and_bayes`**：熵/交叉熵/PPL、前向 KL vs 反向 KL（Mode-Covering vs Mode-Seeking）、$k_1/k_2/k_3$ KL 估计器方差与稀缺基率假阳性陷阱
+- [x] **`002_info_theory_kl_and_bayes`**：熵/交叉熵/PPL、前向 KL vs 反向 KL（Mode-Covering vs Mode-Seeking）、$k_1/k_2/k_3$ KL 估计器方差与稀缺基率假阳性陷阱
 - [ ] **`003_optimization_bf16_and_roofline`**：病态二次型 SGD/Momentum/AdamW/Muon 对比、IEEE-754 `BF16` 舍入与非结合律实测、Roofline 算术强度拐点与实机 Benchmark
 - [ ] **`004_control_eval_and_pass_k`**：开环 $p^T$ 衰减 vs 闭环重试、Wilson 置信区间、偏态 Cohen's $\kappa$ 陷阱、`pass@k` vs `pass^k`
 

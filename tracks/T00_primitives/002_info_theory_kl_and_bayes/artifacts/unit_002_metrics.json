@@ -1,0 +1,206 @@
+{
+  "exp_a": {
+    "config": {
+      "steps": 800,
+      "batch_size": 512,
+      "seed": 42
+    },
+    "teacher_valley_mass": 0.00013825695764291268,
+    "students": [
+      {
+        "mode": "forward_kl",
+        "init_mu": 1.0,
+        "final_mu": -0.00011269748210906982,
+        "final_std": 3.04482364654541,
+        "valley_hallucination_mass": 0.25741059872438743
+      },
+      {
+        "mode": "reverse_kl_reparam",
+        "init_mu": 0.6,
+        "final_mu": 2.9806177616119385,
+        "final_std": 0.5570655465126038,
+        "valley_hallucination_mass": 0.00018866755596924634
+      },
+      {
+        "mode": "reverse_kl_reparam",
+        "init_mu": -0.6,
+        "final_mu": -3.0131847858428955,
+        "final_std": 0.5528181195259094,
+        "valley_hallucination_mass": 0.0001354341299208972
+      },
+      {
+        "mode": "reverse_kl_broken_detach",
+        "init_mu": 0.6,
+        "final_mu": 0.8645521998405457,
+        "final_std": 3.3494300842285156,
+        "valley_hallucination_mass": 0.2272545412475152
+      }
+    ]
+  },
+  "exp_b": {
+    "config": {
+      "vocab_size": 128,
+      "mc_samples": 4000,
+      "opt_steps": 160,
+      "seed": 42
+    },
+    "value_sweep": [
+      {
+        "alpha": 0.2,
+        "true_kl": 0.01702740229666233,
+        "k1_mean": 0.012756217271089554,
+        "k1_std": 0.182205468416214,
+        "k2_mean": 0.016676627099514008,
+        "k2_std": 0.020773716270923615,
+        "k3_mean": 0.016926387324929237,
+        "k3_std": 0.02271251752972603
+      },
+      {
+        "alpha": 0.5,
+        "true_kl": 0.09975920617580414,
+        "k1_mean": 0.09092411398887634,
+        "k1_std": 0.4330800771713257,
+        "k2_mean": 0.09788932651281357,
+        "k2_std": 0.11819442361593246,
+        "k3_mean": 0.09993574768304825,
+        "k3_std": 0.15239039063453674
+      },
+      {
+        "alpha": 1.0,
+        "true_kl": 0.34728845953941345,
+        "k1_mean": 0.34739914536476135,
+        "k1_std": 0.7653145790100098,
+        "k2_mean": 0.3531230390071869,
+        "k2_std": 0.38389524817466736,
+        "k3_mean": 0.3519864082336426,
+        "k3_std": 0.7582898139953613
+      },
+      {
+        "alpha": 1.5,
+        "true_kl": 0.6614333391189575,
+        "k1_mean": 0.6571498513221741,
+        "k1_std": 0.9991790652275085,
+        "k2_mean": 0.7149776220321655,
+        "k2_std": 0.6689959764480591,
+        "k3_mean": 0.6830182075500488,
+        "k3_std": 2.128880739212036
+      },
+      {
+        "alpha": 2.0,
+        "true_kl": 0.9805126190185547,
+        "k1_mean": 0.970262348651886,
+        "k1_std": 1.1296823024749756,
+        "k2_mean": 1.1086360216140747,
+        "k2_std": 0.8841440677642822,
+        "k3_mean": 0.9621170163154602,
+        "k3_std": 2.420182466506958
+      }
+    ],
+    "direct_autograd_checks": {
+      "k1": {
+        "grad_norm": 0.005101129878312349,
+        "exact_rev_grad_norm": 0.1755043864250183,
+        "exact_fwd_grad_norm": 0.15685760974884033,
+        "cos_with_exact_reverse_kl_grad": 0.057524971663951874,
+        "cos_with_exact_forward_kl_grad": 0.01897968351840973
+      },
+      "k2": {
+        "grad_norm": 0.17763614654541016,
+        "exact_rev_grad_norm": 0.1755043864250183,
+        "exact_fwd_grad_norm": 0.15685760974884033,
+        "cos_with_exact_reverse_kl_grad": 0.9995035529136658,
+        "cos_with_exact_forward_kl_grad": 0.9317091107368469
+      },
+      "k3": {
+        "grad_norm": 0.1623598337173462,
+        "exact_rev_grad_norm": 0.1755043864250183,
+        "exact_fwd_grad_norm": 0.15685760974884033,
+        "cos_with_exact_reverse_kl_grad": 0.9213395118713379,
+        "cos_with_exact_forward_kl_grad": 0.99749755859375
+      }
+    },
+    "final_true_kl_after_opt": {
+      "k1": 1.3378572463989258,
+      "k2": 0.0001635703374631703,
+      "k3": 0.0031196121126413345
+    },
+    "initial_true_kl_before_opt": 0.4690500795841217
+  },
+  "exp_c": {
+    "config": {
+      "n_actions": 100,
+      "eps_fn": 0.05,
+      "rounds": 60,
+      "rollouts_per_round": 1000,
+      "seed": 42
+    },
+    "iid_random_fp": [
+      {
+        "eps_fp": 0.0,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 1.0,
+        "final_true_acc": 0.976585328578949,
+        "final_hack_mass": 0.0011825311230495572,
+        "final_empirical_purity": 1.0
+      },
+      {
+        "eps_fp": 0.0005,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 1.0,
+        "final_true_acc": 0.9765458703041077,
+        "final_hack_mass": 0.0011840304359793663,
+        "final_empirical_purity": 1.0
+      },
+      {
+        "eps_fp": 0.01,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 0.52,
+        "final_true_acc": 0.9755304455757141,
+        "final_hack_mass": 0.0012239508796483278,
+        "final_empirical_purity": 1.0
+      },
+      {
+        "eps_fp": 0.05,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 0.1724137931034483,
+        "final_true_acc": 0.970064640045166,
+        "final_hack_mass": 0.0015184367075562477,
+        "final_empirical_purity": 0.9977973568281938
+      }
+    ],
+    "systematic_bias_fp": [
+      {
+        "eps_fp": 0.0,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 1.0,
+        "final_true_acc": 0.976585328578949,
+        "final_hack_mass": 0.0011825289111584425,
+        "final_empirical_purity": 1.0
+      },
+      {
+        "eps_fp": 0.0005,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 0.7777777777777778,
+        "final_true_acc": 0.9764397740364075,
+        "final_hack_mass": 0.0012392837088555098,
+        "final_empirical_purity": 1.0
+      },
+      {
+        "eps_fp": 0.01,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 0.5238095238095238,
+        "final_true_acc": 0.004247541073709726,
+        "final_hack_mass": 0.9708546996116638,
+        "final_empirical_purity": 0.004145077720207254
+      },
+      {
+        "eps_fp": 0.05,
+        "initial_true_acc": 0.009999999776482582,
+        "round0_empirical_purity": 0.2222222222222222,
+        "final_true_acc": 0.059026915580034256,
+        "final_hack_mass": 0.7796260714530945,
+        "final_empirical_purity": 0.06519065190651907
+      }
+    ]
+  }
+}

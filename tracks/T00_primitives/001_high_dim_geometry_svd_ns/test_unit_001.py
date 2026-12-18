@@ -1,16 +1,22 @@
 """Deterministic verification tests for Unit T00/001 (Pure Python + PyTorch)."""
 from __future__ import annotations
 
+import importlib.util
 import math
-import sys
 from pathlib import Path
 
-UNIT_DIR = Path(__file__).resolve().parent
-if str(UNIT_DIR) not in sys.path:
-    sys.path.insert(0, str(UNIT_DIR))
 
-import pure_python_labs as py_labs
-import pytorch_replication as pt_labs
+def _load_local(module_name: str, filename: str):
+    path = Path(__file__).resolve().parent / filename
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+py_labs = _load_local("unit001_pure_python_labs", "pure_python_labs.py")
+pt_labs = _load_local("unit001_pytorch_replication", "pytorch_replication.py")
 
 
 def test_lab_1a_sphere_concentration_scales_with_inv_sqrt_d() -> None:
