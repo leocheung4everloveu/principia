@@ -94,6 +94,42 @@ def test_attention_module_gqa_and_mla_matrix_absorption() -> None:
     assert float((full_mla - torch.cat(abs_outs, dim=1)).abs().max().item()) < 1e-5
 
 
+def test_moe_module_routing_aux_free_and_zloss() -> None:
+    from principia.moe import MoeConfig, SparseMoELayer, compute_capacity_drop_rate
+
+    torch.manual_seed(11)
+    x = torch.randn(4, 16, 32)
+    cfg = MoeConfig(
+        d_model=32,
+        d_hidden=32,
+        n_routed_experts=8,
+        top_k=2,
+        n_shared_experts=1,
+        scoring_fn="sigmoid",
+        balance_mode="aux_free",
+        z_loss_beta=1e-2,
+        bias_update_rate=0.05,
+    )
+    moe = SparseMoELayer(cfg)
+    out, stats = moe(x)
+    assert out.shape == x.shape
+    assert float(stats["expert_counts"].sum().item()) == 4 * 16 * 2
+    assert float(stats["weighted_aux_loss"].item()) == 0.0
+    assert float(stats["weighted_z_loss"].item()) > 0.0
+
+    # Verify dynamic bias pushes overloaded experts down and underloaded experts up
+    skewed_counts = torch.tensor([40.0, 20.0, 2.0, 2.0, 0.0, 0.0, 0.0, 0.0])
+    before = moe.expert_bias.clone()
+    moe.update_expert_biases(skewed_counts)
+    after = moe.expert_bias
+    assert after[0] < before[0] and after[-1] > before[-1]
+    assert abs(float(after.mean().item())) < 1e-6
+
+    # Capacity drop rate for uniform load is 0.0, and positive for skewed load
+    assert compute_capacity_drop_rate(torch.full((8,), 16.0), capacity_factor=1.25) == 0.0
+    assert compute_capacity_drop_rate(skewed_counts, capacity_factor=1.25) > 0.45
+
+
 def test_eval_primitives() -> None:
     w_lo, w_hi = pr.wald_ci(20, 20)
     assert w_lo == w_hi == 1.0
