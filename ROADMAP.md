@@ -13,7 +13,7 @@ Principia is organized into eight open-ended tracks (`T00`–`T07`). Units are a
 ## `T01_circuits` — Transformer Mechanics & Residual Stream Circuits
 - [x] `001_attention_scaling_and_qk_ov` — From-scratch causal Transformer, $1/\sqrt{d_k}$ gradient saturation control, residual-stream QK/OV circuit decomposition.
 - [x] `002_induction_heads_phase_transition` — Replication of two-layer induction head formation and in-context learning phase transition (Olsson et al., 2022).
-- [ ] `003_rope_and_long_context_extrapolation` — Complex-plane rotation invariance, low-frequency phase extrapolation limits, and NTK/YaRN frequency scaling.
+- [x] `003_rope_and_long_context_extrapolation` — Complex-plane rotation invariance, L0 Fourier harmonic aliasing (`Delta=26` ghost spike), and 4x PI/NTK/YaRN frequency scaling.
 
 ## `T02_efficiency` — KV Compression, Sparse MoE & Hybrid Attention
 - [ ] `001_mha_gqa_mla_matrix_absorption` — From-scratch MHA, GQA, and MLA with inference-time matrix absorption; memory and latency profiling.

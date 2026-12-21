@@ -90,6 +90,24 @@ def test_circuits_module_path_expansion_and_copying_score() -> None:
     prev_sc = previous_token_attention_score(caches2[0]["attn"])
     assert prev_sc.shape == (2,) and float(prev_sc.min()) >= 0.0 and float(prev_sc.max()) <= 1.0
 
+    # Verify RoPE relative-displacement invariance and hot-swapping scaling modes
+    from principia.circuits import apply_rope, build_rope_cos_sin, build_rope_frequencies
+
+    inv_f, t_sc = build_rope_frequencies(d_head=16, base=10000.0, scaling_mode="yarn", scale_factor=4.0, orig_max_len=64)
+    assert inv_f.shape == (8,) and t_sc > 1.0
+    cos, sin = build_rope_cos_sin(max_seq_len=64, inv_freqs=inv_f)
+    q_vec = torch.randn(1, 1, 1, 16)
+    k_vec = torch.randn(1, 1, 1, 16)
+    q_seq = q_vec.expand(1, 1, 64, 16)
+    k_seq = k_vec.expand(1, 1, 64, 16)
+    rq = apply_rope(q_seq, cos, sin)
+    rk = apply_rope(k_seq, cos, sin)
+    dot_a = float((rq[0, 0, 5] * rk[0, 0, 17]).sum().item())
+    dot_b = float((rq[0, 0, 41] * rk[0, 0, 53]).sum().item())
+    assert abs(dot_a - dot_b) < 1e-5
+    # Norm preservation
+    assert abs(float(rq[0, 0, 17].norm().item()) - float(q_vec.norm().item())) < 1e-5
+
 
 def test_cli_list_runs_cleanly() -> None:
     root = Path(__file__).resolve().parents[1]

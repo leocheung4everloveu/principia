@@ -23,6 +23,84 @@ class AttentionOnlyConfig:
     max_seq_len: int = 64
     use_scaling: bool = True
     use_pos_embed: bool = True
+    pos_encoding: str = "learned_abs"  # "learned_abs" | "rope" | "none"
+    rope_base: float = 10000.0
+    rope_scaling_mode: str = "none"    # "none" | "linear_pi" | "ntk" | "yarn"
+    rope_scale_factor: float = 1.0
+    rope_orig_max_len: int = 64
+    rope_beta_fast: float = 32.0
+    rope_beta_slow: float = 1.0
+
+
+def build_rope_frequencies(
+    d_head: int,
+    base: float = 10000.0,
+    scaling_mode: str = "none",
+    scale_factor: float = 1.0,
+    orig_max_len: int = 64,
+    beta_fast: float = 32.0,
+    beta_slow: float = 1.0,
+) -> Tuple[torch.Tensor, float]:
+    """
+    Construct inverse angular frequencies theta_r (shape: d_head // 2) and YaRN
+    attention temperature multiplier sqrt(1/t) (Peng et al., ICLR 2024, Eqs. 18-21).
+    """
+    if d_head % 2 != 0:
+        raise ValueError(f"RoPE requires even d_head, got {d_head}.")
+    half = d_head // 2
+    idx = torch.arange(0, half, dtype=torch.float32)
+    base_freqs = base ** (-2.0 * idx / d_head)
+    attn_temp_scale = 1.0
+
+    if scaling_mode == "none" or scale_factor <= 1.0:
+        return base_freqs, attn_temp_scale
+    if scaling_mode == "linear_pi":
+        return base_freqs / scale_factor, attn_temp_scale
+    if scaling_mode == "ntk":
+        eff_base = base * (scale_factor ** (d_head / max(d_head - 2.0, 1.0)))
+        return eff_base ** (-2.0 * idx / d_head), attn_temp_scale
+    if scaling_mode == "yarn":
+        # Number of full rotations completed across orig_max_len: r_i = orig_max_len * theta_i / (2*pi)
+        rotations = (orig_max_len * base_freqs) / (2.0 * math.pi)
+        denom = max(beta_fast - beta_slow, 1e-6)
+        # gamma = 1 for high-freq (keep unscaled), gamma = 0 for low-freq (interpolate by 1/s)
+        gamma = ((rotations - beta_slow) / denom).clamp(0.0, 1.0)
+        freqs = (1.0 - gamma) * (base_freqs / scale_factor) + gamma * base_freqs
+        # Peng et al. (2024) Eq. 21 temperature factor applied to q and k: sqrt(1/t) = 0.1 ln(s) + 1
+        attn_temp_scale = 0.1 * math.log(scale_factor) + 1.0
+        return freqs, attn_temp_scale
+    raise ValueError(f"Unknown rope scaling_mode: {scaling_mode}")
+
+
+def build_rope_cos_sin(
+    max_seq_len: int,
+    inv_freqs: torch.Tensor,
+    device: Optional[torch.device] = None,
+    dtype: torch.dtype = torch.float32,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Return (cos, sin) tables of shape (max_seq_len, d_head // 2)."""
+    positions = torch.arange(max_seq_len, device=device, dtype=torch.float32)
+    angles = torch.outer(positions, inv_freqs.to(device=device, dtype=torch.float32))
+    return torch.cos(angles).to(dtype=dtype), torch.sin(angles).to(dtype=dtype)
+
+
+def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    """
+    Apply pairwise 2D planar rotations to the last dimension of x (shape: ..., seq_len, d_head).
+    Preserves vector L2 norms exactly and makes dot products depend solely on relative offset (n - m).
+    """
+    seq_len = x.shape[-2]
+    c = cos[:seq_len].to(dtype=x.dtype)
+    s = sin[:seq_len].to(dtype=x.dtype)
+    # Broadcast leading dimensions
+    while c.ndim < x.ndim:
+        c = c.unsqueeze(0)
+        s = s.unsqueeze(0)
+    x_even = x[..., 0::2]
+    x_odd = x[..., 1::2]
+    out_even = x_even * c - x_odd * s
+    out_odd = x_even * s + x_odd * c
+    return torch.stack((out_even, out_odd), dim=-1).flatten(-2)
 
 
 class MultiHeadCausalAttention(nn.Module):
@@ -44,13 +122,22 @@ class MultiHeadCausalAttention(nn.Module):
         d_head: int,
         max_seq_len: int,
         use_scaling: bool = True,
+        use_rope: bool = False,
+        rope_base: float = 10000.0,
+        rope_scaling_mode: str = "none",
+        rope_scale_factor: float = 1.0,
+        rope_orig_max_len: int = 64,
+        rope_beta_fast: float = 32.0,
+        rope_beta_slow: float = 1.0,
     ) -> None:
         super().__init__()
         self.d_model = d_model
         self.n_heads = n_heads
         self.d_head = d_head
         self.use_scaling = use_scaling
+        self.use_rope = use_rope
         self.scale = 1.0 / math.sqrt(d_head) if use_scaling else 1.0
+        self.rope_temp_scale = 1.0
 
         std = 1.0 / math.sqrt(d_model)
         self.W_Q = nn.Parameter(torch.randn(n_heads, d_model, d_head) * std)
@@ -60,6 +147,48 @@ class MultiHeadCausalAttention(nn.Module):
 
         mask = torch.triu(torch.ones(max_seq_len, max_seq_len, dtype=torch.bool), diagonal=1)
         self.register_buffer("causal_mask", mask, persistent=False)
+
+        if use_rope:
+            self.set_rope_scaling(
+                max_seq_len=max_seq_len,
+                base=rope_base,
+                scaling_mode=rope_scaling_mode,
+                scale_factor=rope_scale_factor,
+                orig_max_len=rope_orig_max_len,
+                beta_fast=rope_beta_fast,
+                beta_slow=rope_beta_slow,
+            )
+        else:
+            self.register_buffer("rope_cos", None, persistent=False)
+            self.register_buffer("rope_sin", None, persistent=False)
+
+    def set_rope_scaling(
+        self,
+        max_seq_len: int,
+        base: float = 10000.0,
+        scaling_mode: str = "none",
+        scale_factor: float = 1.0,
+        orig_max_len: int = 64,
+        beta_fast: float = 32.0,
+        beta_slow: float = 1.0,
+    ) -> None:
+        """Rebuild causal mask and RoPE (cos, sin) tables (supports zero-shot inference scaling)."""
+        device = self.W_Q.device
+        inv_freqs, temp_scale = build_rope_frequencies(
+            d_head=self.d_head,
+            base=base,
+            scaling_mode=scaling_mode,
+            scale_factor=scale_factor,
+            orig_max_len=orig_max_len,
+            beta_fast=beta_fast,
+            beta_slow=beta_slow,
+        )
+        cos, sin = build_rope_cos_sin(max_seq_len=max_seq_len, inv_freqs=inv_freqs, device=device)
+        mask = torch.triu(torch.ones(max_seq_len, max_seq_len, dtype=torch.bool, device=device), diagonal=1)
+        self.register_buffer("causal_mask", mask, persistent=False)
+        self.register_buffer("rope_cos", cos, persistent=False)
+        self.register_buffer("rope_sin", sin, persistent=False)
+        self.rope_temp_scale = temp_scale
 
     def qk_circuit(self, head: int) -> torch.Tensor:
         """Return W_QK^h = W_Q^h @ (W_K^h)^T in R^{d_model x d_model} (rank <= d_head)."""
@@ -85,6 +214,11 @@ class MultiHeadCausalAttention(nn.Module):
         q = torch.einsum("bsd,hdk->bhsk", x, self.W_Q)
         k = torch.einsum("btd,hdk->bhtk", x, self.W_K)
         v = torch.einsum("btd,hdk->bhtk", x, self.W_V)
+
+        if self.use_rope:
+            assert self.rope_cos is not None and self.rope_sin is not None
+            q = apply_rope(q, self.rope_cos, self.rope_sin) * self.rope_temp_scale
+            k = apply_rope(k, self.rope_cos, self.rope_sin) * self.rope_temp_scale
 
         scores = torch.einsum("bhsk,bhtk->bhst", q, k) * self.scale
         mask = self.causal_mask[:seq_len, :seq_len]
@@ -117,7 +251,9 @@ class AttentionOnlyTransformer(nn.Module):
         self.cfg = cfg
         self.W_E = nn.Parameter(torch.randn(cfg.vocab_size, cfg.d_model) * (1.0 / math.sqrt(cfg.d_model)))
         self.W_U = nn.Parameter(torch.randn(cfg.d_model, cfg.vocab_size) * (1.0 / math.sqrt(cfg.d_model)))
-        if cfg.use_pos_embed:
+        use_rope = cfg.pos_encoding == "rope"
+        use_abs_pos = cfg.use_pos_embed and cfg.pos_encoding == "learned_abs"
+        if use_abs_pos:
             self.W_pos = nn.Parameter(torch.randn(cfg.max_seq_len, cfg.d_model) * (1.0 / math.sqrt(cfg.d_model)))
         else:
             self.register_parameter("W_pos", None)
@@ -130,10 +266,40 @@ class AttentionOnlyTransformer(nn.Module):
                     d_head=cfg.d_head,
                     max_seq_len=cfg.max_seq_len,
                     use_scaling=cfg.use_scaling,
+                    use_rope=use_rope,
+                    rope_base=cfg.rope_base,
+                    rope_scaling_mode=cfg.rope_scaling_mode,
+                    rope_scale_factor=cfg.rope_scale_factor,
+                    rope_orig_max_len=cfg.rope_orig_max_len,
+                    rope_beta_fast=cfg.rope_beta_fast,
+                    rope_beta_slow=cfg.rope_beta_slow,
                 )
                 for _ in range(cfg.n_layers)
             ]
         )
+
+    def update_rope_scaling(
+        self,
+        max_seq_len: int,
+        scaling_mode: str = "none",
+        scale_factor: float = 1.0,
+        orig_max_len: Optional[int] = None,
+        beta_fast: Optional[float] = None,
+        beta_slow: Optional[float] = None,
+    ) -> None:
+        """Hot-swap RoPE scaling tables across all layers for context-window extension."""
+        if self.cfg.pos_encoding != "rope":
+            raise ValueError("update_rope_scaling is only valid when pos_encoding == 'rope'.")
+        for block in self.blocks:
+            block.set_rope_scaling(
+                max_seq_len=max_seq_len,
+                base=self.cfg.rope_base,
+                scaling_mode=scaling_mode,
+                scale_factor=scale_factor,
+                orig_max_len=orig_max_len if orig_max_len is not None else self.cfg.rope_orig_max_len,
+                beta_fast=beta_fast if beta_fast is not None else self.cfg.rope_beta_fast,
+                beta_slow=beta_slow if beta_slow is not None else self.cfg.rope_beta_slow,
+            )
 
     def embed(self, tokens: torch.Tensor) -> torch.Tensor:
         x = F.embedding(tokens, self.W_E)
