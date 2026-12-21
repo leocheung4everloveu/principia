@@ -38,6 +38,7 @@ from principia.scaling import (
     chinchilla_optimal_allocation,
     fit_isoflop_parabola,
     fit_power_law_log10,
+    wsd_lr_multiplier,
 )
 
 __all__ = [
@@ -60,6 +61,7 @@ __all__ = [
     "chinchilla_optimal_allocation",
     "fit_isoflop_parabola",
     "fit_power_law_log10",
+    "wsd_lr_multiplier",
     "wald_ci",
     "wilson_ci",
     "cohen_kappa_2x2",

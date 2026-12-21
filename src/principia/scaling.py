@@ -137,3 +137,28 @@ def fit_power_law_log10(xs: Sequence[float], ys: Sequence[float]) -> Dict[str, f
     slope = num / max(den, 1e-18)
     intercept = my - slope * mx
     return {"slope": slope, "intercept": intercept, "prefactor": 10.0 ** intercept}
+
+
+def wsd_lr_multiplier(
+    step: int,
+    total_steps: int,
+    warmup_steps: int,
+    decay_steps: int,
+    min_lr_ratio: float = 0.05,
+) -> float:
+    """
+    Warmup-Stable-Decay (WSD) learning-rate multiplier (Hu et al. / MiniCPM, 2024, Sec. 2.1):
+      - Warmup  [0, warmup_steps):                   linear 0 -> 1.0
+      - Stable  [warmup_steps, total - decay_steps): constant 1.0 (horizon-free plateau)
+      - Decay   [total - decay_steps, total_steps]:  1-sqrt / cosine annealing 1.0 -> min_lr_ratio
+    """
+    if total_steps <= 0:
+        raise ValueError("total_steps must be positive.")
+    if warmup_steps > 0 and step < warmup_steps:
+        return max(min_lr_ratio, float(step + 1) / float(warmup_steps))
+    decay_start = max(warmup_steps, total_steps - decay_steps)
+    if decay_steps <= 0 or step < decay_start:
+        return 1.0
+    progress = min(1.0, max(0.0, float(step - decay_start) / float(max(decay_steps, 1))))
+    # 1 - sqrt(progress) annealing (MiniCPM / DeepSeek-V3 style steep terminal drop)
+    return min_lr_ratio + (1.0 - min_lr_ratio) * (1.0 - math.sqrt(progress))

@@ -22,7 +22,7 @@ Principia is organized into eight open-ended tracks (`T00`–`T07`). Units are a
 
 ## `T03_optimization` — Scaling Laws, $\mu$P & Pretraining Stability
 - [x] `001_chinchilla_isoflop_and_mup` — IsoFLOP curve fitting, width-scaling instability, and $\mu$P hyperparameter transfer across widths.
-- [ ] `002_muon_pretraining_micro_lm` — Controlled AdamW vs Muon comparison on a micro language model with QK-Norm and WSD scheduling.
+- [x] `002_muon_pretraining_micro_lm` — Controlled AdamW vs Hybrid Muon (Moonlight RMS matching) comparison on a micro language model with QK-Norm and WSD scheduling.
 
 ## `T04_posttraining` — Data Engines, Preference Alignment & RLVR
 - [ ] `001_bpe_minhash_and_hybrid_rrf` — Byte-level BPE, MinHash LSH deduplication, and BM25 + dense Reciprocal Rank Fusion.

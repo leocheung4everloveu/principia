@@ -196,6 +196,45 @@ def test_scaling_and_mup_core_primitives() -> None:
     assert 0.5 < mup_growth < 1.5
 
 
+def test_optim_hybrid_muon_qknorm_and_wsd_schedule() -> None:
+    # 1. WSD schedule phases
+    assert pr.wsd_lr_multiplier(0, 100, warmup_steps=10, decay_steps=20) < 0.2
+    assert pr.wsd_lr_multiplier(10, 100, warmup_steps=10, decay_steps=20) == 1.0
+    assert pr.wsd_lr_multiplier(79, 100, warmup_steps=10, decay_steps=20) == 1.0
+    assert pr.wsd_lr_multiplier(90, 100, warmup_steps=10, decay_steps=20) < 0.5
+    assert abs(pr.wsd_lr_multiplier(100, 100, warmup_steps=10, decay_steps=20) - 0.05) < 1e-9
+
+    # 2. HybridMuonAdamW parameter split & Moonlight rectangular RMS matching
+    from principia.optim import (
+        HybridMuonAdamW,
+        MicroLMConfig,
+        MicroPretrainLM,
+        build_muon_param_groups,
+        newton_schulz_orthogonalize,
+    )
+
+    torch.manual_seed(0)
+    G_rect = torch.randn(32, 128)
+    O_rect = newton_schulz_orthogonalize(G_rect, steps=5)
+    scaled_rms = float((O_rect * (0.2 * math.sqrt(128))).pow(2).mean().sqrt().item())
+    assert 0.15 < scaled_rms < 0.25
+
+    cfg = MicroLMConfig(vocab_size=32, d_model=32, n_heads=4, n_layers=2, max_seq_len=16, use_qk_norm=True)
+    lm = MicroPretrainLM(cfg)
+    groups = build_muon_param_groups(lm, lr_muon=1e-2, lr_adamw=3e-3, apply_muon_to_all_2d=False)
+    assert len(groups) == 2 and groups[0]["use_muon"] is True and groups[1]["use_muon"] is False
+    # Embeddings & lm_head must reside in AdamW group, NOT Muon group
+    muon_set = {id(p) for p in groups[0]["params"]}
+    assert id(lm.embed.weight) not in muon_set and id(lm.lm_head.weight) not in muon_set
+
+    opt = HybridMuonAdamW(groups)
+    toks = torch.randint(0, 32, (4, 16))
+    loss0 = torch.nn.functional.cross_entropy(lm(toks[:, :-1]).reshape(-1, 32), toks[:, 1:].reshape(-1))
+    loss0.backward()
+    opt.step()
+    assert lm.max_attn_logit() > 0.0
+
+
 def test_eval_primitives() -> None:
     w_lo, w_hi = pr.wald_ci(20, 20)
     assert w_lo == w_hi == 1.0
