@@ -130,6 +130,42 @@ def test_moe_module_routing_aux_free_and_zloss() -> None:
     assert compute_capacity_drop_rate(skewed_counts, capacity_factor=1.25) > 0.45
 
 
+def test_linear_attn_deltanet_chunkwise_wy_equivalence() -> None:
+    from principia.linear_attn import (
+        DeltaNetAttention,
+        LinearAttnConfig,
+        deltanet_chunkwise_wy,
+        deltanet_recurrent_scan,
+    )
+
+    torch.manual_seed(17)
+    for mode in ("deltanet", "gated_deltanet"):
+        cfg = LinearAttnConfig(d_model=32, n_heads=4, d_head=8, mode=mode, chunk_size=8)
+        layer = DeltaNetAttention(cfg)
+        x = torch.randn(2, 27, 32)  # non-multiple of chunk_size to test padding path!
+        out_rec, s_rec = layer(x, use_chunkwise=False, return_state=True)
+        out_wy, s_wy = layer(x, use_chunkwise=True, return_state=True)
+        assert s_rec is not None and s_wy is not None
+        assert float((out_rec - out_wy).abs().max().item()) < 1e-5
+        assert float((s_rec - s_wy).abs().max().item()) < 1e-5
+        # Verify exact chunk-continuation consistency (prefill 16 -> decode 11)
+        o1, s1 = layer(x[:, :16], use_chunkwise=True, return_state=True)
+        o2, s2 = layer(x[:, 16:], use_chunkwise=False, initial_state=s1, return_state=True)
+        assert float((out_rec - torch.cat([o1, o2], dim=1)).abs().max().item()) < 1e-5
+        assert float((s_rec - s2).abs().max().item()) < 1e-5
+
+    # Direct low-level scan vs WY check with explicit alpha & beta
+    q = torch.nn.functional.normalize(torch.randn(2, 2, 20, 8), dim=-1)
+    k = torch.nn.functional.normalize(torch.randn(2, 2, 20, 8), dim=-1)
+    v = torch.randn(2, 2, 20, 8)
+    beta = torch.sigmoid(torch.randn(2, 2, 20))
+    alpha = torch.sigmoid(torch.randn(2, 2, 20) + 1.5)
+    o_r, s_r, _ = deltanet_recurrent_scan(q, k, v, beta, alpha)
+    o_w, s_w = deltanet_chunkwise_wy(q, k, v, beta, alpha, chunk_size=6)
+    assert float((o_r - o_w).abs().max().item()) < 1e-5
+    assert float((s_r - s_w).abs().max().item()) < 1e-5
+
+
 def test_eval_primitives() -> None:
     w_lo, w_hi = pr.wald_ci(20, 20)
     assert w_lo == w_hi == 1.0
