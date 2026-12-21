@@ -30,6 +30,7 @@ from principia.info_theory import (
 from principia.numerics import (
     bf16_ulp,
     fp32_to_bf16_rne,
+    kv_cache_bytes_per_token,
     roofline_linear_layer,
 )
 
@@ -47,6 +48,7 @@ __all__ = [
     "max_eps_fp_for_purity",
     "fp32_to_bf16_rne",
     "bf16_ulp",
+    "kv_cache_bytes_per_token",
     "roofline_linear_layer",
     "wald_ci",
     "wilson_ci",

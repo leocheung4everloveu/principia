@@ -10,6 +10,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `T01/001` (`tracks/T01_circuits/001_attention_scaling_and_qk_ov/`): attention $1/\sqrt{d_k}$ Softmax Jacobian saturation, exact QK/OV path decomposition, causal head ablation, and weight-only OV copying circuit readout.
 - `T01/002` (`tracks/T01_circuits/002_induction_heads_phase_transition/`): constructive 2-layer induction machine, Olsson et al. (2022) induction phase transition vs 1-layer control, Q/K/V composition matrices, causal zero-ablation, and OOD offset interpolation/extrapolation analysis.
 - `T01/003` (`tracks/T01_circuits/003_rope_and_long_context_extrapolation/`): RoPE relative-displacement invariance, L0 `Delta=26` Fourier harmonic ghost aliasing vs `W_pos` shift collapse, Linear PI `1,740x` `Delta=4` high-frequency blur leak, and 4x YaRN band-split + temperature scaling recovery (completes `T01_circuits`).
+- `principia.attention` module (`src/principia/attention.py`) and `kv_cache_bytes_per_token` (`src/principia/numerics.py`) providing from-scratch `RMSNorm`, unified `GroupedQueryAttention` (MHA/GQA/MQA with `from_mha_mean_pool`), and `MultiHeadLatentAttention` (DeepSeek-V2 prefill, decompressed decode, and exact matrix-absorbed decode).
+- `T02/001` (`tracks/T02_efficiency/001_mha_gqa_mla_matrix_absorption/`): frontier KV-cache concurrency audit (`56.89x` MLA reduction), RoPE × `W_UK` non-commutativity proof, 3-way bit-exact MLA absorption (`7.75e-07` error vs `3.33` coupled-RoPE failure), 8-pair MQAR Pareto frontier (`MLA-32 100%` vs `MQA 23.3%` at matched `32` KV scalars), Ainslie et al. GQA uptraining, and `7.70x` long-context CPU decode speedup.
 
 ## [0.1.0] - 2026-12-21
 

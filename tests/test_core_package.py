@@ -45,6 +45,53 @@ def test_numerics_primitives() -> None:
     m = pr.roofline_linear_layer(batch_size=1, d_model=8192, bytes_per_param=1.0, peak_tflops=1979.0, bandwidth_tbs=3.35)
     assert m["is_memory_bound"] == 1.0
     assert m["compute_utilization"] < 0.01
+    # DeepSeek-V2 KV cache ratio: MLA (512 + 64 = 576) vs MHA (2 * 128 * 128 = 32768)
+    b_mha = pr.kv_cache_bytes_per_token("mha", n_layers=60, n_heads=128, d_head=128, bytes_per_elem=2)
+    b_mla = pr.kv_cache_bytes_per_token("mla", n_layers=60, n_heads=128, d_head=128, bytes_per_elem=2, d_kv_lora=512, d_rope=64)
+    assert b_mha > 50 * b_mla  # 56.89x smaller than 128-head d=128 MHA
+
+
+def test_attention_module_gqa_and_mla_matrix_absorption() -> None:
+    from principia.attention import GqaConfig, GroupedQueryAttention, MlaConfig, MultiHeadLatentAttention
+
+    torch.manual_seed(7)
+    x = torch.randn(2, 12, 32)
+    # 1. GQA prefill vs step-by-step decode exact equivalence + MHA->GQA mean pooling
+    mha = GroupedQueryAttention(GqaConfig(d_model=32, n_heads=4, n_kv_heads=4, d_head=8, max_seq_len=32))
+    gqa = GroupedQueryAttention.from_mha_mean_pool(mha, target_kv_heads=2)
+    assert gqa.kv_cache_elements_per_token() == mha.kv_cache_elements_per_token() // 2
+    full_out, _ = gqa(x)
+    out_pre, cache = gqa(x[:, :6], return_cache=True)
+    outs = [out_pre]
+    for t in range(6, 12):
+        step_o, cache = gqa(x[:, t : t + 1], kv_cache=cache, position_offset=t, return_cache=True)
+        outs.append(step_o)
+    cat_out = torch.cat(outs, dim=1)
+    assert float((full_out - cat_out).abs().max().item()) < 1e-5
+
+    # 2. MLA exact 3-way equivalence: Prefill == Decode-Decompressed == Decode-Absorbed
+    mla = MultiHeadLatentAttention(
+        MlaConfig(d_model=32, n_heads=4, d_nope=6, d_rope=4, d_v=6, d_kv_lora=10, d_q_lora=16, max_seq_len=32)
+    )
+    assert mla.kv_cache_elements_per_token(absorbed=True) == 14
+    assert mla.kv_cache_elements_per_token(absorbed=False) == 64
+    full_mla, _ = mla(x)
+    pre_mla, caches = mla(x[:, :6], return_latent_cache=True, return_decompressed_cache=True)
+    assert caches is not None
+    dec_cache = {k: caches[k] for k in ("k_nope", "k_rope_expanded", "v_c")}
+    lat_cache = {k: caches[k] for k in ("c_kv", "k_rope")}
+    absorbed_w = mla.precompute_absorbed_weights()
+    dec_outs = [pre_mla]
+    abs_outs = [pre_mla]
+    for t in range(6, 12):
+        o_dec, dec_cache = mla.forward_step_decompressed(x[:, t : t + 1], dec_cache, position_offset=t)
+        o_abs, lat_cache = mla.forward_step_absorbed(
+            x[:, t : t + 1], lat_cache, position_offset=t, absorbed_weights=absorbed_w
+        )
+        dec_outs.append(o_dec)
+        abs_outs.append(o_abs)
+    assert float((full_mla - torch.cat(dec_outs, dim=1)).abs().max().item()) < 1e-5
+    assert float((full_mla - torch.cat(abs_outs, dim=1)).abs().max().item()) < 1e-5
 
 
 def test_eval_primitives() -> None:

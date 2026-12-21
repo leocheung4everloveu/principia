@@ -47,3 +47,38 @@ def roofline_linear_layer(
         "compute_utilization": attainable_tflops / peak_tflops,
         "is_memory_bound": 1.0 if intensity < ridge else 0.0,
     }
+
+
+def kv_cache_bytes_per_token(
+    mechanism: str,
+    n_layers: int,
+    n_heads: int,
+    d_head: int,
+    bytes_per_elem: int = 2,
+    n_kv_heads: int = 0,
+    d_kv_lora: int = 0,
+    d_rope: int = 0,
+) -> int:
+    """
+    Exact analytical KV cache footprint in bytes per generated token across all layers.
+
+    Supported mechanisms:
+      - 'mha': 2 * n_heads * d_head elements/token/layer
+      - 'gqa' / 'mqa': 2 * n_kv_heads * d_head elements/token/layer
+      - 'mla': (d_kv_lora + d_rope) elements/token/layer (DeepSeek-V2 latent + decoupled k^R)
+    """
+    mech = mechanism.lower()
+    if mech == "mha":
+        elems_per_layer = 2 * n_heads * d_head
+    elif mech == "mqa":
+        elems_per_layer = 2 * 1 * d_head
+    elif mech == "gqa":
+        kv_h = n_kv_heads if n_kv_heads > 0 else n_heads
+        elems_per_layer = 2 * kv_h * d_head
+    elif mech == "mla":
+        if d_kv_lora <= 0:
+            raise ValueError("MLA requires positive d_kv_lora.")
+        elems_per_layer = d_kv_lora + d_rope
+    else:
+        raise ValueError(f"Unknown attention KV mechanism: {mechanism}")
+    return int(n_layers * elems_per_layer * bytes_per_elem)

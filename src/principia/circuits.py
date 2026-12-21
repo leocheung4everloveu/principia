@@ -84,14 +84,19 @@ def build_rope_cos_sin(
     return torch.cos(angles).to(dtype=dtype), torch.sin(angles).to(dtype=dtype)
 
 
-def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+def apply_rope(
+    x: torch.Tensor,
+    cos: torch.Tensor,
+    sin: torch.Tensor,
+    position_offset: int = 0,
+) -> torch.Tensor:
     """
     Apply pairwise 2D planar rotations to the last dimension of x (shape: ..., seq_len, d_head).
     Preserves vector L2 norms exactly and makes dot products depend solely on relative offset (n - m).
     """
     seq_len = x.shape[-2]
-    c = cos[:seq_len].to(dtype=x.dtype)
-    s = sin[:seq_len].to(dtype=x.dtype)
+    c = cos[position_offset : position_offset + seq_len].to(dtype=x.dtype)
+    s = sin[position_offset : position_offset + seq_len].to(dtype=x.dtype)
     # Broadcast leading dimensions
     while c.ndim < x.ndim:
         c = c.unsqueeze(0)

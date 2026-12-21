@@ -16,7 +16,7 @@ Principia is organized into eight open-ended tracks (`T00`–`T07`). Units are a
 - [x] `003_rope_and_long_context_extrapolation` — Complex-plane rotation invariance, L0 Fourier harmonic aliasing (`Delta=26` ghost spike), and 4x PI/NTK/YaRN frequency scaling.
 
 ## `T02_efficiency` — KV Compression, Sparse MoE & Hybrid Attention
-- [ ] `001_mha_gqa_mla_matrix_absorption` — From-scratch MHA, GQA, and MLA with inference-time matrix absorption; memory and latency profiling.
+- [x] `001_mha_gqa_mla_matrix_absorption` — From-scratch MHA, GQA, and MLA with decoupled RoPE & inference-time matrix absorption; MQAR Pareto frontier and KV latency profiling.
 - [ ] `002_moe_aux_free_routing_and_zloss` — Expert routing collapse reproduction, auxiliary-loss-free dynamic bias balancing, and Z-Loss logit stabilization.
 - [ ] `003_deltanet_and_hybrid_capacity_wall` — Delta-rule linear attention associative recall capacity wall vs 3:1 hybrid attention.
 

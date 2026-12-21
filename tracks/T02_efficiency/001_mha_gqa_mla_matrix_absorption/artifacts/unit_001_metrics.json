@@ -1,0 +1,180 @@
+{
+  "exp_a": {
+    "max_decomp_err": 8.940696716308594e-07,
+    "max_absorbed_err": 7.748603820800781e-07,
+    "max_coupled_breakit_err": 3.3253064155578613,
+    "mean_coupled_breakit_err": 1.1477585857113202,
+    "kv_elems_per_tok": {
+      "mha": 256,
+      "gqa2": 64,
+      "mla_decompressed": 224,
+      "mla_absorbed": 20,
+      "compression_vs_mha": 12.8,
+      "compression_vs_decompressed": 11.2
+    }
+  },
+  "exp_b": {
+    "config": {
+      "d_model": 64,
+      "n_heads": 4,
+      "n_pairs": 8,
+      "train_steps": 420
+    },
+    "pareto": [
+      {
+        "name": "MHA (4 KV)",
+        "kind": "mha",
+        "kv_elems_per_tok": 128,
+        "params": 54592,
+        "val_acc": 1.0,
+        "val_loss": 0.0010990402661263943
+      },
+      {
+        "name": "GQA-2 (2 KV)",
+        "kind": "gqa",
+        "kv_elems_per_tok": 64,
+        "params": 46400,
+        "val_acc": 1.0,
+        "val_loss": 0.0010079488856717944
+      },
+      {
+        "name": "MQA (1 KV)",
+        "kind": "mqa",
+        "kv_elems_per_tok": 32,
+        "params": 42304,
+        "val_acc": 0.2330729216337204,
+        "val_loss": 1.930780291557312
+      },
+      {
+        "name": "MLA-32 (c=24,r=8)",
+        "kind": "mla",
+        "kv_elems_per_tok": 32,
+        "params": 52592,
+        "val_acc": 1.0,
+        "val_loss": 0.0010547147830948234
+      },
+      {
+        "name": "MLA-32 (c=28,r=4)",
+        "kind": "mla",
+        "kv_elems_per_tok": 32,
+        "params": 51576,
+        "val_acc": 1.0,
+        "val_loss": 0.0018248538253828883
+      },
+      {
+        "name": "MLA-24 (c=16,r=8)",
+        "kind": "mla",
+        "kv_elems_per_tok": 24,
+        "params": 49504,
+        "val_acc": 0.2317708283662796,
+        "val_loss": 1.9152512550354004
+      }
+    ],
+    "uptraining": {
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60
+      ],
+      "mean_pool_acc": [
+        0.3326822817325592,
+        0.9108073115348816,
+        0.990234375,
+        0.998046875,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "random_kv_acc": [
+        0.0397135429084301,
+        0.0572916679084301,
+        0.0813802108168602,
+        0.109375,
+        0.1263020783662796,
+        0.14453125,
+        0.1634114533662796
+      ]
+    }
+  },
+  "exp_c": {
+    "config": {
+      "d_model": 128,
+      "n_heads": 8,
+      "d_head": 16,
+      "batch_size": 16
+    },
+    "rows": [
+      {
+        "seq_len": 64,
+        "kv_kb_mha": 1024.0,
+        "kv_kb_gqa2": 256.0,
+        "kv_kb_mqa": 128.0,
+        "kv_kb_mla_decomp": 896.0,
+        "kv_kb_mla_absorbed": 112.0,
+        "ms_mha": 0.5116275812421615,
+        "ms_gqa2": 0.42389925026024383,
+        "ms_mqa": 0.38116266659926623,
+        "ms_mla_decomp": 0.7159138379696136,
+        "ms_mla_absorbed": 0.5489514199628805
+      },
+      {
+        "seq_len": 256,
+        "kv_kb_mha": 4096.0,
+        "kv_kb_gqa2": 1024.0,
+        "kv_kb_mqa": 512.0,
+        "kv_kb_mla_decomp": 3584.0,
+        "kv_kb_mla_absorbed": 448.0,
+        "ms_mha": 1.1551529993691172,
+        "ms_gqa2": 0.5579145799856633,
+        "ms_mqa": 0.4641041693200047,
+        "ms_mla_decomp": 1.444857499639814,
+        "ms_mla_absorbed": 0.6578380853170529
+      },
+      {
+        "seq_len": 512,
+        "kv_kb_mha": 8192.0,
+        "kv_kb_gqa2": 2048.0,
+        "kv_kb_mqa": 1024.0,
+        "kv_kb_mla_decomp": 7168.0,
+        "kv_kb_mla_absorbed": 896.0,
+        "ms_mha": 2.2841742514477423,
+        "ms_gqa2": 0.7437178331504887,
+        "ms_mqa": 0.576423835203362,
+        "ms_mla_decomp": 2.201691080699675,
+        "ms_mla_absorbed": 0.7925000827526674
+      },
+      {
+        "seq_len": 1024,
+        "kv_kb_mha": 16384.0,
+        "kv_kb_gqa2": 4096.0,
+        "kv_kb_mqa": 2048.0,
+        "kv_kb_mla_decomp": 14336.0,
+        "kv_kb_mla_absorbed": 1792.0,
+        "ms_mha": 8.98699574948599,
+        "ms_gqa2": 1.2974027486052364,
+        "ms_mqa": 0.862446332272763,
+        "ms_mla_decomp": 4.1672010023224475,
+        "ms_mla_absorbed": 1.1413643320944782
+      },
+      {
+        "seq_len": 2048,
+        "kv_kb_mha": 32768.0,
+        "kv_kb_gqa2": 8192.0,
+        "kv_kb_mqa": 4096.0,
+        "kv_kb_mla_decomp": 28672.0,
+        "kv_kb_mla_absorbed": 3584.0,
+        "ms_mha": 17.022244831120286,
+        "ms_gqa2": 2.5603282507897043,
+        "ms_mqa": 1.6570597508689389,
+        "ms_mla_decomp": 8.568066914449446,
+        "ms_mla_absorbed": 2.211491834411087
+      }
+    ],
+    "kv_ratio_mha_over_mla_absorbed": 9.142857142857142,
+    "kv_ratio_mla_decomp_over_absorbed": 8.0
+  }
+}
