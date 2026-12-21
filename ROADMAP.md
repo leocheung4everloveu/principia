@@ -11,7 +11,7 @@ Principia is organized into eight open-ended tracks (`T00`–`T07`). Units are a
 - [x] `004_control_eval_and_pass_k` — Closed-loop control damping, Goodhart overoptimization, GRPO silent-group zero gradients, Wilson CI, McNemar power, `pass@k` vs `pass^k`.
 
 ## `T01_circuits` — Transformer Mechanics & Residual Stream Circuits
-- [ ] `001_attention_scaling_and_qk_ov` — From-scratch causal Transformer, $1/\sqrt{d_k}$ gradient saturation control, residual-stream QK/OV circuit decomposition.
+- [x] `001_attention_scaling_and_qk_ov` — From-scratch causal Transformer, $1/\sqrt{d_k}$ gradient saturation control, residual-stream QK/OV circuit decomposition.
 - [ ] `002_induction_heads_phase_transition` — Replication of two-layer induction head formation and in-context learning phase transition (Olsson et al., 2022).
 - [ ] `003_rope_and_long_context_extrapolation` — Complex-plane rotation invariance, low-frequency phase extrapolation limits, and NTK/YaRN frequency scaling.
 

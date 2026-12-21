@@ -42,6 +42,6 @@ pytest -v
 ### Pull Request Checklist
 
 - [ ] All unit tests pass locally (`pytest -v`).
-- [ ] New replication tests load local modules via `importlib.util.spec_from_file_location` to prevent cross-unit `sys.modules` collisions.
+- [ ] New replication tests use unique track-prefixed basenames (`test_tXX_NNN.py`) and load local modules via `importlib.util.spec_from_file_location` to prevent cross-unit `sys.modules` collisions.
 - [ ] CPU execution uses deterministic seeds and avoids unnecessary multi-threaded BLAS contention on small tensors.
 - [ ] `ROADMAP.md`, `README.md`, and `CHANGELOG.md` are updated when adding a new unit or public API.

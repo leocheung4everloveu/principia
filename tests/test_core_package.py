@@ -59,6 +59,25 @@ def test_eval_primitives() -> None:
     assert mc["z_stat"] > 3.0 and mc["p_value"] < 0.005
 
 
+def test_circuits_module_path_expansion_and_copying_score() -> None:
+    from principia.circuits import (
+        AttentionOnlyConfig,
+        AttentionOnlyTransformer,
+        ov_copying_score,
+    )
+
+    torch.manual_seed(0)
+    cfg = AttentionOnlyConfig(vocab_size=12, d_model=16, n_heads=2, d_head=8, n_layers=1, max_seq_len=8)
+    model = AttentionOnlyTransformer(cfg)
+    tokens = torch.randint(0, 12, (4, 6))
+    exp = model.one_layer_path_expansion(tokens)
+    assert float(exp["max_abs_err"].item()) < 1e-5
+    # Identity matrix has exact copying score 1.0 and 100% diagonal Top-1
+    sc = ov_copying_score(torch.eye(8))
+    assert abs(sc["eig_copying_score"] - 1.0) < 1e-6
+    assert sc["diag_top1_rate"] == 1.0
+
+
 def test_cli_list_runs_cleanly() -> None:
     root = Path(__file__).resolve().parents[1]
     res = subprocess.run(
@@ -70,3 +89,4 @@ def test_cli_list_runs_cleanly() -> None:
     assert res.returncode == 0
     assert "T00/001" in res.stdout
     assert "T00/004" in res.stdout
+    assert "T01/001" in res.stdout
