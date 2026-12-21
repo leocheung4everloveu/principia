@@ -63,7 +63,9 @@ def test_circuits_module_path_expansion_and_copying_score() -> None:
     from principia.circuits import (
         AttentionOnlyConfig,
         AttentionOnlyTransformer,
+        composition_scores,
         ov_copying_score,
+        previous_token_attention_score,
     )
 
     torch.manual_seed(0)
@@ -76,6 +78,17 @@ def test_circuits_module_path_expansion_and_copying_score() -> None:
     sc = ov_copying_score(torch.eye(8))
     assert abs(sc["eig_copying_score"] - 1.0) < 1e-6
     assert sc["diag_top1_rate"] == 1.0
+
+    # Verify 2-layer composition scores and previous-token score shapes/bounds
+    cfg2 = AttentionOnlyConfig(vocab_size=12, d_model=16, n_heads=2, d_head=8, n_layers=2, max_seq_len=8)
+    model2 = AttentionOnlyTransformer(cfg2)
+    comp = composition_scores(model2.blocks[0], 0, model2.blocks[1], 0)
+    for k in ("q_comp", "k_comp", "v_comp"):
+        assert 0.0 <= comp[k] <= 1.0
+    _, caches2 = model2(tokens, return_cache=True)
+    assert caches2 is not None
+    prev_sc = previous_token_attention_score(caches2[0]["attn"])
+    assert prev_sc.shape == (2,) and float(prev_sc.min()) >= 0.0 and float(prev_sc.max()) <= 1.0
 
 
 def test_cli_list_runs_cleanly() -> None:

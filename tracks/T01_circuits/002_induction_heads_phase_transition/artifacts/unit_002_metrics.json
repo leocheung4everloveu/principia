@@ -1,0 +1,162 @@
+{
+  "config": {
+    "vocab_size": 24,
+    "seq_len": 28,
+    "span_len": 7,
+    "train_offsets": [
+      7,
+      8,
+      9,
+      13,
+      14,
+      15
+    ],
+    "ood_offsets": [
+      10,
+      11,
+      12,
+      16,
+      17,
+      18
+    ],
+    "d_model": 48,
+    "steps": 750,
+    "seed": 42
+  },
+  "two_layer_final": {
+    "rep_acc": 0.9153645634651184,
+    "rep_loss": 0.7435800433158875,
+    "icl_loss_drop": 2.496671497821808,
+    "ood_rep_acc": 0.220703125,
+    "l0_prev_tok_scores": [
+      0.6602127552032471,
+      0.10718352347612381
+    ],
+    "l1_ind_scores": [
+      0.7484503388404846,
+      0.7608608603477478
+    ],
+    "best_prev_head": 0,
+    "best_ind_head": 1,
+    "pair_k_comp": 0.22564488304546163,
+    "pair_q_comp": 0.07260591716191675,
+    "pair_v_comp": 0.04745896291542536,
+    "ind_head_ov_copying": {
+      "eig_copying_score": 0.9989243149757385,
+      "diag_top1_rate": 1.0,
+      "diag_vs_offdiag_gap": 2.5751030445098877
+    }
+  },
+  "one_layer_control_final": {
+    "rep_acc": 0.3483072817325592,
+    "rep_loss": 2.358367681503296,
+    "icl_loss_drop": 0.8562865257263184,
+    "ood_rep_acc": 0.0436197929084301
+  },
+  "composition_grid": {
+    "q_comp": [
+      [
+        0.07023967443193384,
+        0.07260591716191675
+      ],
+      [
+        0.15874597934618642,
+        0.16564620087072182
+      ]
+    ],
+    "k_comp": [
+      [
+        0.22465849016250017,
+        0.22564488304546163
+      ],
+      [
+        0.13965672281162683,
+        0.14686602310296593
+      ]
+    ],
+    "v_comp": [
+      [
+        0.05166570398518249,
+        0.04745896291542536
+      ],
+      [
+        0.1563689692101558,
+        0.1617341285277697
+      ]
+    ]
+  },
+  "ablations": [
+    {
+      "label": "L0H0",
+      "layer": 0,
+      "head": 0,
+      "rep_acc_after_ablation": 0.2220052033662796,
+      "acc_drop": 0.6933593600988388
+    },
+    {
+      "label": "L0H1",
+      "layer": 0,
+      "head": 1,
+      "rep_acc_after_ablation": 0.90625,
+      "acc_drop": 0.009114563465118408
+    },
+    {
+      "label": "L1H0",
+      "layer": 1,
+      "head": 0,
+      "rep_acc_after_ablation": 0.8984375,
+      "acc_drop": 0.016927063465118408
+    },
+    {
+      "label": "L1H1",
+      "layer": 1,
+      "head": 1,
+      "rep_acc_after_ablation": 0.896484375,
+      "acc_drop": 0.018880188465118408
+    },
+    {
+      "label": "L1 (All)",
+      "layer": 1,
+      "head": -1,
+      "rep_acc_after_ablation": 0.0455729179084301,
+      "acc_drop": 0.8697916455566883
+    }
+  ],
+  "ood_by_offset": [
+    {
+      "offset": 10.0,
+      "acc_2layer": 0.390625,
+      "acc_1layer": 0.0325520820915699
+    },
+    {
+      "offset": 11.0,
+      "acc_2layer": 0.3776041567325592,
+      "acc_1layer": 0.05859375
+    },
+    {
+      "offset": 12.0,
+      "acc_2layer": 0.3658854067325592,
+      "acc_1layer": 0.0559895820915699
+    },
+    {
+      "offset": 16.0,
+      "acc_2layer": 0.20703125,
+      "acc_1layer": 0.0442708320915699
+    },
+    {
+      "offset": 17.0,
+      "acc_2layer": 0.0677083358168602,
+      "acc_1layer": 0.02734375
+    },
+    {
+      "offset": 18.0,
+      "acc_2layer": 0.0364583320915699,
+      "acc_1layer": 0.04296875
+    }
+  ],
+  "transition_summary": {
+    "step_0_acc_2l": 0.03515625,
+    "step_60_acc_2l": 0.0950520858168602,
+    "final_acc_2l": 0.9153645634651184
+  }
+}

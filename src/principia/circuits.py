@@ -214,7 +214,7 @@ class AttentionOnlyTransformer(nn.Module):
 def ov_copying_score(ov_full: torch.Tensor) -> Dict[str, float]:
     """
     Compute Elhage et al. (2021) copying diagnostics on M_OV = W_E @ W_OV^h @ W_U (V x V):
-      1. positive_eig_frac: sum(Re(lambda_i)) / sum(|lambda_i|) (positive when head copies tokens).
+      1. eig_copying_score: sum(Re(lambda_i)) / sum(|lambda_i|) (positive when head copies tokens).
       2. diag_top1_rate: fraction of tokens v where argmax_j M_OV[v, j] == v.
       3. diag_vs_offdiag_gap: mean(diag(M_OV)) - mean(off_diag(M_OV)).
     """
@@ -231,3 +231,79 @@ def ov_copying_score(ov_full: torch.Tensor) -> Dict[str, float]:
         "diag_top1_rate": float(top1.item()),
         "diag_vs_offdiag_gap": gap,
     }
+
+
+def composition_scores(
+    block_src: MultiHeadCausalAttention,
+    head_src: int,
+    block_dst: MultiHeadCausalAttention,
+    head_dst: int,
+    eps: float = 1e-12,
+) -> Dict[str, float]:
+    """
+    Compute Elhage et al. (2021) Q-, K-, and V-composition scores between an upstream
+    head (block_src, head_src) and a downstream head (block_dst, head_dst) under our
+    row-vector convention (x_out = x_in @ W_OV, scores = x_q @ W_QK @ x_k^T):
+      - Q-composition: || W_OV_src @ W_QK_dst   ||_F / (||W_OV_src||_F * ||W_QK_dst||_F)
+      - K-composition: || W_QK_dst @ W_OV_src^T ||_F / (||W_QK_dst||_F * ||W_OV_src||_F)
+      - V-composition: || W_OV_src @ W_OV_dst   ||_F / (||W_OV_src||_F * ||W_OV_dst||_F)
+    """
+    with torch.no_grad():
+        ov_src = block_src.ov_circuit(head_src).float()
+        qk_dst = block_dst.qk_circuit(head_dst).float()
+        ov_dst = block_dst.ov_circuit(head_dst).float()
+
+        n_ov_src = float(ov_src.norm().item())
+        n_qk_dst = float(qk_dst.norm().item())
+        n_ov_dst = float(ov_dst.norm().item())
+
+        q_comp = float((ov_src @ qk_dst).norm().item()) / max(n_ov_src * n_qk_dst, eps)
+        k_comp = float((qk_dst @ ov_src.t()).norm().item()) / max(n_qk_dst * n_ov_src, eps)
+        v_comp = float((ov_src @ ov_dst).norm().item()) / max(n_ov_src * n_ov_dst, eps)
+        return {"q_comp": q_comp, "k_comp": k_comp, "v_comp": v_comp}
+
+
+def previous_token_attention_score(attn: torch.Tensor) -> torch.Tensor:
+    """
+    Mean attention paid to the immediately preceding position (j = i - 1) for i >= 1.
+    Args:
+        attn: Tensor of shape (batch, n_heads, seq_len, seq_len).
+    Returns:
+        Tensor of shape (n_heads,) with mean previous-token attention per head.
+    """
+    seq_len = attn.shape[-1]
+    idx = torch.arange(1, seq_len, device=attn.device)
+    return attn[:, :, idx, idx - 1].mean(dim=(0, 2))
+
+
+def induction_attention_score(
+    attn: torch.Tensor,
+    repeat_starts: torch.Tensor,
+    offsets: torch.Tensor,
+    span_len: int,
+) -> torch.Tensor:
+    """
+    Mean prefix-matching attention paid by each head at repeated-substring positions
+    pos = start + k (for k in 0 .. span_len - 2) to the token immediately following
+    the earlier occurrence: target_key = pos - offset + 1.
+
+    Args:
+        attn: Tensor of shape (batch, n_heads, seq_len, seq_len).
+        repeat_starts: Long tensor of shape (batch,) giving start index of the second copy.
+        offsets: Long tensor of shape (batch,) giving distance `start_2 - start_1`.
+        span_len: Length of repeated substring evaluated (uses k in 0 .. span_len - 2).
+    Returns:
+        Tensor of shape (n_heads,) with mean induction attention weight per head.
+    """
+    bsz, n_heads, _, _ = attn.shape
+    acc = torch.zeros(n_heads, device=attn.device, dtype=attn.dtype)
+    count = 0
+    for b in range(bsz):
+        st = int(repeat_starts[b].item())
+        off = int(offsets[b].item())
+        for k in range(span_len - 1):
+            q_pos = st + k
+            k_pos = q_pos - off + 1
+            acc += attn[b, :, q_pos, k_pos]
+            count += 1
+    return acc / max(count, 1)

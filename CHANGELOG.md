@@ -6,8 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Added
-- `principia.circuits` module (`src/principia/circuits.py`) providing from-scratch `MultiHeadCausalAttention`, `AttentionOnlyTransformer`, exact 1-layer residual-stream path expansion, and `ov_copying_score` diagnostics.
+- `principia.circuits` module (`src/principia/circuits.py`) providing from-scratch `MultiHeadCausalAttention`, `AttentionOnlyTransformer`, exact 1-layer residual-stream path expansion, `ov_copying_score`, `composition_scores` (Q/K/V), `previous_token_attention_score`, and `induction_attention_score`.
 - `T01/001` (`tracks/T01_circuits/001_attention_scaling_and_qk_ov/`): attention $1/\sqrt{d_k}$ Softmax Jacobian saturation, exact QK/OV path decomposition, causal head ablation, and weight-only OV copying circuit readout.
+- `T01/002` (`tracks/T01_circuits/002_induction_heads_phase_transition/`): constructive 2-layer induction machine, Olsson et al. (2022) induction phase transition vs 1-layer control, Q/K/V composition matrices, causal zero-ablation, and OOD offset interpolation/extrapolation analysis.
 
 ## [0.1.0] - 2026-12-21
 
