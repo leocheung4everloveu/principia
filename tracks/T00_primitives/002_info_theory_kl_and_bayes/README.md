@@ -1,6 +1,6 @@
 # `T00/002`：信息论公理、前/反向 KL 动力学、Schulman $k_1/k_2/k_3$ 梯度陷阱与稀缺基率验证器极限
 
-> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [上一单元 `T00/001`](../001_high_dim_geometry_svd_ns/README.md) · [本单元错题本](./MISTAKES.md)
+> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [上一单元 `T00/001`](../001_high_dim_geometry_svd_ns/README.md) · [偏差与局限日志](./MISTAKES.md)
 
 ---
 
@@ -42,11 +42,11 @@ $$-D_{\text{KL}}(P \,\|\, Q) = \sum_{x:\, p(x) > 0} p(x) \ln \frac{q(x)}{p(x)} \
 
 | 估计器 | 公式（$r = q/p_\theta$） | 数值期望 $\mathbb{E}_{p_\theta}[\hat{k}]$ | 逐点非负？ | 直接 `.backward()`（`x` detach）的真实期望梯度 |
 | :---: | :---: | :---: | :---: | :--- |
-| **`k1`** | $-\ln r = \ln \frac{p_\theta}{q}$ | $D_{\text{KL}}(p_\theta \,\|\, q)$（无偏） | 否（大量负值） | **恒等于 `0`！（纯零均值噪声，优化必崩！）** |
-| **`k2`** | $\frac{1}{2}(\ln r)^2$ | **有偏**（大 KL 时失真） | 是 | **$+\nabla_\theta D_{\text{KL}}(p_\theta \,\|\, q)$（精确反向 KL 无偏梯度！）** |
-| **`k3`** | $(r - 1) - \ln r$ | $D_{\text{KL}}(p_\theta \,\|\, q)$（无偏） | 是（$e^u - 1 - u \ge 0$） | **$+\nabla_\theta D_{\text{KL}}(q \,\|\, p_\theta)$（精确前向 KL 无偏梯度！）** |
+| **`k1`** | $-\ln r = \ln \frac{p_\theta}{q}$ | $D_{\text{KL}}(p_\theta \,\|\, q)$（无偏） | 否（含负值） | 恒等于 `0`（纯零均值采样噪声） |
+| **`k2`** | $\frac{1}{2}(\ln r)^2$ | 有偏（大 KL 时失真） | 是 | $+\nabla_\theta D_{\text{KL}}(p_\theta \,\|\, q)$（反向 KL 无偏梯度） |
+| **`k3`** | $(r - 1) - \ln r$ | $D_{\text{KL}}(p_\theta \,\|\, q)$（无偏） | 是（$e^u - 1 - u \ge 0$） | $+\nabla_\theta D_{\text{KL}}(q \,\|\, p_\theta)$（前向 KL 无偏梯度） |
 
-**零跳步证明（为什么把 `k1` 直接丢进 `loss.backward()` 是全行业最隐蔽的 RL Bug）**：
+**推导（对 `detach` 的 On-Policy 样本直接执行 `.backward()`）**：
 假设 rollout 样本 $x$ 来自冻结采样 $p_{\text{old}}$（在求导点满足 $p_{\text{old}} = p_\theta$，但 `x` 已 `detach`、不走重参数化或 REINFORCE 项），仅对 $\ln p_\theta(x)$ 求导：
 
 1. **对 `k1` 求导**：
@@ -76,9 +76,8 @@ $$-D_{\text{KL}}(P \,\|\, Q) = \sum_{x:\, p(x) > 0} p(x) \ln \frac{q(x)}{p(x)} \
 
 运行命令（Python 3.8.10, PyTorch 2.4.1, `seed=42`）：
 ```bash
-python3 tracks/T00_primitives/002_info_theory_kl_and_bayes/pure_python_labs.py
-python3 tracks/T00_primitives/002_info_theory_kl_and_bayes/pytorch_replication.py
-pytest -v
+principia run T00/002 --tier all
+principia verify T00/002
 ```
 
 ### 3.1 Tier 1 纯 Python 零依赖实验摘要（0.11 秒）
@@ -139,6 +138,6 @@ pytest -v
 
 ---
 
-## 四、踩坑与认知修正
+## 四、实证偏差与局限记录
 
-本单元实战过程中撞破了 **3 个极具研究价值的直觉误判与工程坑**（含：第一版 `Exp C` 用 i.i.d. 假阳性导致 `FP=5%` 竟然收敛到 `97%`、发现 `k3` 在大偏离下标准差反超 `k1`、以及多单元 `pytest` 跨文件 `sys.modules` 同名模块碰撞），全部记录在 [**MISTAKES.md**](./MISTAKES.md)。
+本单元复现过程中的假设修正与工程发现（包括 `Exp C` 中 i.i.d. 随机假阳性与系统性偏置假阳性的收敛分叉、大偏离下 `k3` 标准差高于 `k1` 的重尾方差反转，以及多单元 `pytest` 的 `sys.modules` 命名隔离修复），均记录于 [**MISTAKES.md**](./MISTAKES.md)。

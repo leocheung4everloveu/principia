@@ -1,45 +1,37 @@
-# `T00/002` 错题本与证伪日志（MISTAKES & FALSIFICATION LOG）
+# `T00/002` Empirical Discrepancies & Limitations Log
 
-> **核心信条**：当实验结果与“听起来很有道理的教科书直觉”打架时，永远先相信真实运行的数学与代码，顺着反常挖下去，往往能挖出二阶规律。
-
----
-
-## Mistake #1 · 教科书直觉被打脸：第一版 `Exp C` 中 `FP = 5%`（第 0 轮纯度仅 `17.24%`）竟然一路训到了 `97.01%` 准确率！
-
-- **最初错误假设**：我在写 `Exp C` 第一版时，直接按公式写了一个独立同分布的假阳性生成器（`u < fp` 独立作用于所有 99 个错误动作），并自信地认为：既然基率 `1%`、裁判 `FP = 1%` 或 `5%` 让第 0 轮纯度掉到 `50%` 甚至 `17%`，RFT 必然训练崩溃。
-- **实测打脸**：跑完第一版，全部 4 条曲线（`0%`, `0.05%`, `1%`, `5%`）在 60 轮后**全部收敛到了 `97.0%–97.7%`**！
-- **根因解剖（一次彻底的认知升级）**：
-  - 在 100 选 1 动作空间里，每 1000 条 rollout 中：
-    - 真答案 `a* = 0` 被放行约 $1000 \times 0.01 \times 0.95 = \mathbf{9.5}$ 次；
-    - 虽然 `FP = 5%` 放行了高达 `49.5` 条假阳性（总纯度低至 `16.1%`），但它们**均匀分散在 99 个互不相干的错误动作上**，每个单个错误动作平均只拿到 $49.5 / 99 = \mathbf{0.50}$ 次！
-    - 正确信号是**相干叠加（9.5）**，错误噪声是**非相干发散（0.5）**，信噪比依然高达 `19 : 1`，多轮迭代轻而易举就把随机假阳性洗掉了！
-- **升级实验后的真正结论**：
-  - 现实中 `LLM-as-a-Judge` 的误判**绝不是均匀掷骰子**，而是**系统性偏置（Systematic Bias）**——特定风格（冗长、讨好、套路化伪推导）总能高概率骗过裁判。
-  - 在第二版中，我把**完全相同的全局平均 FP 预算**集中在少数可利用漏洞动作上（Regime 2）：
-    - 全局 `FP = 1.00%`（第 0 轮纯度 `52.38%`，与 Regime 1 几乎完全相同）下，策略在 60 轮后 **`97.09%` 坍塌进作弊动作，真准确率跌到 `0.42%`**；
-    - 只有当全局 `FP <= 0.05%`（贝叶斯红线）时，哪怕全部假阳性都集中到一个漏洞上（$99 \times 0.05\% = 4.95\%$），也远远拼不过真答案的 `95%`，系统才具备**抗对抗（Worst-Case）免疫能力**。
+Record of implementation defects, counterintuitive experimental outcomes, and scope limitations encountered during the replication of `T00/002`.
 
 ---
 
-## Mistake #2 · 二手科普误区：`k3` 并不是在所有场景下都比 `k1` 方差更小！
+## 1. Survival of i.i.d. Random False Positives vs Collapse Under Systematic Bias (`Exp C`)
 
-- **常见误解**：看很多 GRPO 解读文章时，容易形成刻板印象：“`k3 = (r - 1) - log(r)` 全面碾压 `k1 = -log(r)`，恒定更低方差”。
-- **实测纠偏**：在 `Lab 2` 与 `Exp B` 中扫频策略偏离度 $\alpha$ 后，清楚观察到了**方差反转现象**：
-  - 小偏离（`True KL = 0.017`）：`k3` 标准差 **`0.02`** vs `k1` **`0.18`**（`k3` 降方差 `9×`）；
-  - 大偏离（`True KL = 0.981`）：`k3` 标准差飙升至 **`2.42`**，反而超过 `k1` 的 **`1.13`**！
-- **数学根因**：`k3` 含有线性概率比 $r = q(x)/p_\theta(x) = \exp(\log q - \log p_\theta)$。当策略 $p_\theta$ 严重低估参考策略 $q$ 的某个尾部 token 时，$r$ 会出现极重尾的指数尖峰（例如 $p = 0.001, q = 0.1 \implies r = 100$），导致大偏离下的 `k3` 数值与梯度均可能突发尖峰——这也是实际 RLHF/GRPO 工程中必须配合 **KL 系数裁剪 / 策略步长约束（PPO Clip）** 保证 $p_\theta$ 不远离 $q$ 的深层原因。
-
----
-
-## Mistake #3 · 工程测试坑：多单元 `pytest` 发生 `sys.modules` 同名模块劫持
-
-- **现象**：新增 `T00/002` 后，单跑 `pure_python_labs.py` 和 `pytorch_replication.py` 全部正常，但全仓运行 `pytest` 时 `test_unit_002.py` 全部报 `AttributeError: module 'pure_python_labs' has no attribute ...`。
-- **根因**：`test_unit_001.py` 和 `test_unit_002.py` 都在各自目录用 `sys.path.insert(0, ...)` + `import pure_python_labs`。`pytest` 在同一进程收集测试时，先导入了 Unit 001 的 `pure_python_labs` 并写入全局 `sys.modules["pure_python_labs"]`，导致 Unit 002 拿到的是 Unit 001 的模块对象！
-- **修复**：在所有单元测试中统一改用 `importlib.util.spec_from_file_location("unitNNN_pure_python_labs", path)` 按唯一模块名加载，彻底杜绝随着 Track 增长到几十上百个单元时的命名冲突。
+- **Initial Hypothesis**: At base rate `p_0 = 1%` (`100` actions, `1` correct), setting verifier false-positive rate `eps_FP = 1%` or `5%` (round-0 posterior purity `~49%` and `~16%`) would prevent Rejection Sampling Fine-Tuning (RFT) from converging to the correct action.
+- **Observed Behavior**: Under an i.i.d. uniform false-positive model across all 99 wrong actions, all four verifiers (`FP in {0%, 0.05%, 1%, 5%}`) converged to `97.0%–97.7%` true accuracy within 60 rounds.
+- **Root Cause**: Per 1,000 rollouts at round 0, the single true action `a*` receives `1000 * 0.01 * 0.95 = 9.5` expected accepts. Even at `FP = 5%`, the `49.5` false positives are spread uniformly across 99 distinct wrong actions (`0.50` accepts per wrong action). Because the true signal accumulates coherently (`9.5`) while i.i.d. noise disperses incoherently (`0.5`), the per-action signal-to-noise ratio remains `19:1`.
+- **Resolution**: Realistic probabilistic judges (e.g., LLM-as-a-Judge) fail systematically on exploitable patterns (verbosity, sycophancy, templated pseudo-proofs) rather than via uniform random coin flips. Concentrating the exact same global average `FP` budget onto exploitable wrong actions (Regime 2) produced the expected bifurcation:
+  - At global `FP = 1.00%`, true accuracy collapsed to `0.42%` while `97.09%` of policy mass shifted to the exploit slot.
+  - At the Bayesian cap `FP = 0.05%`, worst-case exploit acceptance is bounded by `99 * 0.05% = 4.95% << 95%`, preserving `97.64%` true accuracy.
 
 ---
 
-## 本单元开放边界（留待后续 Track 深入）
+## 2. Variance Inversion of Schulman `k3` Under Large Policy Drift (`Lab 2` & `Exp B`)
 
-1. **序列级 Token KL vs 步级 KL**：本单元 `Exp B` 在单步分类分布上验证了 `k1/k2/k3` 的精确梯度定理；在自回归多 Token 生成序列上，Token 级均值与长度归一化的耦合偏置（Dr.GRPO）留待 `T04_posttraining/003_grpo_drgrpo_and_reward_hacking` 实测。
-2. **连续高维文本空间中的多峰模式坍塌**：`Exp A` 用 1D 混合高斯清晰展示了前/反向 KL 动力学；真实微型语言模型上的 SFT 曝光偏差 vs On-Policy Distillation 留待 `T04_posttraining/004_opd_reverse_kl_and_qat` 复现。
+- **Common Simplification**: `k3 = (r - 1) - log(r)` is frequently summarized as universally lower-variance than `k1 = -log(r)`.
+- **Observed Behavior**: While `k3` reduced standard deviation by `9x` at small drift (`true_KL = 0.017`: `0.02` vs `0.18`), at large drift (`true_KL = 0.981`), `k3` standard deviation rose to `2.42`, exceeding `k1` (`1.13`).
+- **Root Cause**: The linear importance ratio `r = q(x) / p_theta(x) = exp(log_q - log_p)` produces heavy right-tail spikes whenever `p_theta` assigns very small probability to tokens supported by `q`. Practical RLVR loops rely on trust-region clipping (PPO/GRPO clip) to keep `p_theta` close to `q`, preserving the low-variance regime of `k3`.
+
+---
+
+## 3. Cross-Unit `sys.modules` Name Collision Under `pytest`
+
+- **Observed Behavior**: After adding `T00/002`, individual scripts ran cleanly, but running `pytest` across the full repository raised `AttributeError` in `test_unit_002.py`.
+- **Root Cause**: Both `test_unit_001.py` and `test_unit_002.py` modified `sys.path` and imported top-level `pure_python_labs` and `pytorch_replication`. Within a single pytest process, the cached entries in `sys.modules` from `T00/001` shadowed `T00/002`.
+- **Resolution**: Standardized all unit test modules to load local scripts via `importlib.util.spec_from_file_location` with unique module names (`unitNNN_*`).
+
+---
+
+## Scope Limitations
+
+1. `Exp B` verifies the direct `.backward()` gradient theorem on single-step categorical distributions; token-level vs sequence-level length normalization bias (Dr.GRPO) is addressed in `T04_posttraining`.
+2. `Exp A` uses a 1D bimodal Gaussian mixture to isolate forward vs reverse KL geometry; multi-token exposure bias in autoregressive language models is deferred to `T04_posttraining/004_opd_reverse_kl_and_qat`.

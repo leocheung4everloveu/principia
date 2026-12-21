@@ -1,0 +1,56 @@
+"""
+principia: First-principles numerical primitives, paper replications, and
+statistical evaluation utilities for frontier language model research.
+"""
+from __future__ import annotations
+
+__version__ = "0.1.0"
+
+from principia.evals import (
+    cohen_kappa_2x2,
+    mcnemar_z_test,
+    unbiased_pass_at_k,
+    wald_ci,
+    wilson_ci,
+)
+from principia.geometry import (
+    effective_rank,
+    muon_orthogonalize_bf16,
+    orthogonalize_weights_rank1,
+)
+from principia.info_theory import (
+    cross_entropy_nats,
+    entropy_nats,
+    kl_nats,
+    max_eps_fp_for_purity,
+    mutual_info_nats,
+    posterior_purity,
+    schulman_kl_estimators,
+)
+from principia.numerics import (
+    bf16_ulp,
+    fp32_to_bf16_rne,
+    roofline_linear_layer,
+)
+
+__all__ = [
+    "__version__",
+    "effective_rank",
+    "muon_orthogonalize_bf16",
+    "orthogonalize_weights_rank1",
+    "entropy_nats",
+    "cross_entropy_nats",
+    "kl_nats",
+    "mutual_info_nats",
+    "schulman_kl_estimators",
+    "posterior_purity",
+    "max_eps_fp_for_purity",
+    "fp32_to_bf16_rne",
+    "bf16_ulp",
+    "roofline_linear_layer",
+    "wald_ci",
+    "wilson_ci",
+    "cohen_kappa_2x2",
+    "unbiased_pass_at_k",
+    "mcnemar_z_test",
+]

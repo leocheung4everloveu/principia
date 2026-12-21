@@ -1,6 +1,6 @@
 # `T00/001`：高维空间几何、叠加态相变、Newton–Schulz 谱正交化与秩-1 方向消融
 
-> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [六条硬门禁](../../../CONTRIBUTING_METHOD.md) · [本单元错题本](./MISTAKES.md)
+> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [复现协议](../../../CONTRIBUTING.md) · [偏差与局限日志](./MISTAKES.md)
 
 ---
 
@@ -71,9 +71,8 @@ $$W' x = W x_{\perp} = W x - (\hat{r}^\top x)(W \hat{r})$$
 
 运行命令（Python 3.8.10, PyTorch 2.4.1, 固定种子 `seed=42`）：
 ```bash
-python3 tracks/T00_primitives/001_high_dim_geometry_svd_ns/pure_python_labs.py
-python3 tracks/T00_primitives/001_high_dim_geometry_svd_ns/pytorch_replication.py
-pytest -v
+principia run T00/001 --tier all
+principia verify T00/001
 ```
 
 ### 3.1 Tier 1 纯 Python 零依赖实验（含 2 组 Break-It 破坏实验）
@@ -146,6 +145,6 @@ pytest -v
 
 ---
 
-## 四、踩坑与认知修正
+## 四、实证偏差与局限记录
 
-本单元实际跑实验过程中暴露出 **4 个极具价值的直觉误判与工程坑**（含：为何第一次跑 `Exp C` 在 $\cos=0.8$ 时 Utility 居然完全不掉、为何第一次跑 `Exp A` 卡死在 `10/20` 个特征、以及小矩阵 CPU 多线程 OpenMP 锁竞争导致慢 10 倍），全部原汁原味记录在 [**MISTAKES.md**](./MISTAKES.md)。
+本单元复现过程中的假设偏差、局部极小值现象与硬件性能定位（包括 `Exp C` 中独立标签下的自动正交化、`Exp A` 中陡峭衰减导致的 5-Digon 局部平衡、三次与五次 Newton–Schulz 迭代步数差异以及多核 CPU 小矩阵 OpenMP 锁竞争），均记录于 [**MISTAKES.md**](./MISTAKES.md)。

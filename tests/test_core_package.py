@@ -1,0 +1,72 @@
+"""Unit tests for the core installable `principia` package and CLI."""
+from __future__ import annotations
+
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import torch
+
+import principia as pr
+
+
+def test_geometry_primitives() -> None:
+    assert abs(pr.effective_rank([1.0, 1.0, 1.0, 1.0]) - 4.0) < 1e-9
+    assert abs(pr.effective_rank([10.0, 0.0, 0.0]) - 1.0) < 1e-9
+
+    torch.manual_seed(0)
+    G = torch.randn(16, 16)
+    O = pr.muon_orthogonalize_bf16(G, steps=5)
+    sv = torch.linalg.svdvals(O)
+    assert float(sv[0] / sv[-1]) < 3.0
+
+    W = torch.randn(8, 12)
+    r = torch.randn(12)
+    W_proj = pr.orthogonalize_weights_rank1(W, r)
+    assert float((W_proj @ (r / r.norm())).norm().item()) < 1e-5
+
+
+def test_info_theory_primitives() -> None:
+    p = [0.6, 0.3, 0.1]
+    q = [0.5, 0.3, 0.2]
+    assert abs(pr.cross_entropy_nats(p, q) - (pr.entropy_nats(p) + pr.kl_nats(p, q))) < 1e-12
+    assert math.isinf(pr.kl_nats([0.5, 0.5], [1.0, 0.0]))
+    est = pr.schulman_kl_estimators([math.log(0.6), math.log(0.4)], [math.log(0.5), math.log(0.5)])
+    assert est["k3"] >= 0.0
+    assert abs(pr.posterior_purity(0.01, 0.01, 0.05) - 0.95 / (0.95 + 0.99)) < 1e-9
+    assert abs(pr.max_eps_fp_for_purity(0.01, 0.95, 0.05) - 0.0005050505) < 1e-6
+
+
+def test_numerics_primitives() -> None:
+    assert pr.bf16_ulp(12.0) == 0.0625
+    assert pr.fp32_to_bf16_rne(12.02) == 12.0
+    assert pr.fp32_to_bf16_rne(12.04) == 12.0625
+    m = pr.roofline_linear_layer(batch_size=1, d_model=8192, bytes_per_param=1.0, peak_tflops=1979.0, bandwidth_tbs=3.35)
+    assert m["is_memory_bound"] == 1.0
+    assert m["compute_utilization"] < 0.01
+
+
+def test_eval_primitives() -> None:
+    w_lo, w_hi = pr.wald_ci(20, 20)
+    assert w_lo == w_hi == 1.0
+    s_lo, s_hi = pr.wilson_ci(20, 20)
+    assert s_lo < 0.90 and abs(s_hi - 1.0) < 1e-12
+    _, _, k = pr.cohen_kappa_2x2(820, 70, 80, 30)
+    assert 0.20 < k < 0.21
+    assert abs(pr.unbiased_pass_at_k(10, 2, 3) - (1.0 - 56.0 / 120.0)) < 1e-12
+    mc = pr.mcnemar_z_test(n_a_only=10, n_b_only=30)
+    assert mc["z_stat"] > 3.0 and mc["p_value"] < 0.005
+
+
+def test_cli_list_runs_cleanly() -> None:
+    root = Path(__file__).resolve().parents[1]
+    res = subprocess.run(
+        [sys.executable, "-m", "principia.cli", "list"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0
+    assert "T00/001" in res.stdout
+    assert "T00/004" in res.stdout

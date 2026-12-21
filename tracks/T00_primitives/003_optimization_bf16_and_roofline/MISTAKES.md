@@ -1,42 +1,39 @@
-# `T00/003` 错题本与证伪日志（MISTAKES & FALSIFICATION LOG）
+# `T00/003` Empirical Discrepancies & Limitations Log
 
-> **核心信条**：不粉饰任何反常数据——每一个偏离“理想教科书曲线”的毛刺，背后都是真实的数学边界或底层硬件机制。
-
----
-
-## Mistake #1 · 为什么 `Exp A` 里神谕 `SGD+Momentum` 在纯二次型上反而压过 Muon 8 个数量级？
-
-- **实测现象**：在旋转后的 $32 \times 32$ 病态二次型（$\kappa = 200$）上，180 步终局 Loss 为：
-  - `AdamW = 12.82`（受旋转重创）
-  - `Muon = 8.65e-2`（比 AdamW 低 `148×`，且旋转前后几乎不变）
-  - `SGD+Momentum = 2.36e-10`（竟然比 Muon 还低 8 个数量级！）
-- **诚实解剖（为什么不能盲目神化任何优化器）**：
-  1. **神谕优势**：`SGD+Momentum` 在纯二次型上代入了**闭式已知全局特征值** $\lambda_{\max}=200, \lambda_{\min}=1$ 算出的精确最优 $\eta^*, \beta^*$，且梯度的欧氏范数随接近极小值线性趋零，自动减速精确收敛到机器精度；
-  2. **Muon 的固定范数特征**：Muon 每步把梯度正交化为谱范数 `~1.0` 的矩阵 $O \approx U V^\top$，**剥离了梯度自身的幅度信息**——无论离极小值多近，步长完全由外部学习率调度 `lr_t` 决定，因此前期推平病态谱极快，但末期若没有足够精细的退火调度，精度不如线性减速的二阶/动量解析解；
-  3. **真实深度网络的反转**：在深度 Transformer 中，各层 Hessian 特征值随训练剧烈漂移、且跨层相差数个数量级，根本不存在单一全局 $\eta^*, \beta^*$ 供 `SGD+Momentum` 使用，此时无须全局特征值神谕又具备旋转不变性的 Muon 才展现出真正威力（我们将在 `T03_optimization/002_muon_pretraining_micro_lm` 的真实非凸语言模型上验证这一点）。
+Record of implementation defects, counterintuitive experimental outcomes, and scope limitations encountered during the replication of `T00/003`.
 
 ---
 
-## Mistake #2 · `Exp B` 第一版调参翻车：把 `lr` 设太小，结果连 `FP32 Master` 都只降了 `0.2%`
+## 1. Oracle `SGD+Momentum` Outperforming Muon on a Pure Convex Quadratic (`Exp A`)
 
-- **现象**：第一版 `Exp B` 中设置 `X_reg ~ 0.25 * N(0,1)`、`lr = 2e-3`、`300` 步，结果跑完后 `Pure BF16` 确实死锁在 `0.23722 -> 0.23722`，但 **`FP32 Master` 也只从 `0.23722` 降到了 `0.23671`**，直接触发 `pytest` 断言失败！
-- **根因手算**：MSE 对 `(256, 64)` 全部元素取平均后，单个权重条目的梯度量级被分母 `64` 稀释到约 `~0.002`，乘以 `lr = 2e-3` 单步位移仅 `4e-6`——不仅远小于 `BF16` 吞没界 `0.0039`，300 步累计位移也只有 `0.0012`，跟初始偏移 `0.25` 相比沧海一粟。
-- **修正**：算出精确窗口——让单步位移 $|\eta g| \approx 0.0016$ **刚好落在 `(0.0005, 0.0039)` 区间内**（小于 `0.5 * ULP_BF16(1.5) = 0.00390625`，但 400 步累计位移足以完全跨越 `0.25` 偏移）。改设 `X_reg * 0.5`、`lr = 0.8`、`400` 步后，立刻跑出清晰教科书对照：**`Pure BF16` 纹丝不动（`0.94898 -> 0.94898`），`FP32 Master` 暴降 `97.5%`（`0.94898 -> 0.02336`）**。
-
----
-
-## Mistake #3 · 实机硅片 Roofline 的两个真实硬件“毛刺”：`B=1 -> B=2` 延迟跳升与 `B=256` 缓存抖动
-
-- **实测反常**：在 `Exp C` 本机 CPU 实测中，理论 Roofline 是一条严格单调的光滑折线，但真实测出来：
-  1. `B = 1` 延迟 `3.37 ms`，`B = 2` 反而升到 `5.45 ms`（之后 `B = 4` 又回落到 `3.66 ms`）；
-  2. `B = 128` 吞吐 `57.91 GFLOP/s`，`B = 256` 轻微回落至 `51.70 GFLOP/s`，到 `B = 512` 再冲至 `66.84 GFLOP/s`。
-- **硬件微架构根因**：
-  1. **GEMV vs GEMM 分派分界**：BLAS 库对 `B=1` 调用专门的矩阵-向量乘微内核 `SGEMV`（无矩阵打包开销），而 `B >= 2` 切换进 `SGEMM`（带 L1/L2 缓存分块打包固定开销），因此在 `B=2` 这种最小打包批量上略亏，但从 `B=4` 起瞬间反超并一路拉出 `26.9×` 单 Token 提速；
-  2. **L2/L3 缓存容量边界与操作系统调度抖动**：`2048 × 2048` FP32 权重占 `16 MB`，当激活矩阵扩大跨过 CPU L2/L3 Cache 驻留阈值（或发生单线程内核切换）时，真实 Roofline 会出现细微阶梯——这正是**用真实硬件跑表**远胜于纸面公式的地方。
+- **Observed Behavior**: On the orthogonally rotated `32x32` quadratic (`kappa = 200`), 180-step final losses were `AdamW = 12.82`, `Muon = 8.65e-2`, and `SGD+Momentum = 2.36e-10`.
+- **Root Cause**:
+  1. `SGD+Momentum` was parameterized with closed-form oracle step size and momentum derived from the exact known spectrum `[1, 200]`, and its gradient norm decays linearly to zero near the optimum.
+  2. Muon normalizes every update to an approximately orthogonal matrix (`||O||_2 ~ 1`), stripping gradient magnitude information. Its terminal precision therefore depends strictly on the external learning-rate decay schedule rather than natural gradient shrinkage.
+- **Implication**: On convex quadratics with known global curvature bounds, classical Heavy-Ball momentum is provably optimal. Muon's practical advantage emerges in deep non-convex transformers where per-layer curvature varies across orders of magnitude and cannot be precomputed analytically (evaluated in `T03_optimization`).
 
 ---
 
-## 本单元开放边界（留待后续 Track 深入）
+## 2. Under-Scaled Learning Rate in Initial `BF16` Swamping Experiment (`Exp B`)
 
-1. **真实 GPU（H100 / L4 / B200）上的 BF16/FP8 Tensor Core Roofline**：本机无 GPU，仅在 CPU 上验证了通用 Roofline 物理定律；后续接入 GPU 环境时可一键复跑同一脚本对比 `FP32` vs `BF16` Tensor Core 拐点。
-2. **完整神经网络中的 Muon vs AdamW + $\mu$P 跨宽度迁移**：留待 `T03_optimization/001` 与 `002` 在真实微型 Transformer 语言模型上实训验证。
+- **Observed Behavior**: The first draft of `Exp B` used `X_reg ~ 0.25 * N(0, 1)` and `lr = 2e-3` for 300 steps. Pure `BF16` stalled at `0.23722 -> 0.23722`, but `FP32 Master` only moved to `0.23671`, failing the convergence assertion.
+- **Root Cause**: Averaging MSE over `256 * 64` entries reduced per-parameter gradient magnitude to `~2e-3`, making `lr * g ~ 4e-6` too small even for `FP32` accumulation over 300 steps.
+- **Resolution**: Setting `X_reg * 0.5` and `lr = 0.8` placed single-step updates at `|lr * g| ~ 0.0016`, cleanly inside the swamping window `|delta| < 0.5 * ULP_BF16(1.5) = 0.00390625` while allowing 400 steps of `FP32 Master` accumulation to reduce MSE by `97.5%` (`0.94898 -> 0.02336`).
+
+---
+
+## 3. Non-Monotonic Hardware Micro-Kernel Artifacts in CPU Roofline (`Exp C`)
+
+- **Observed Behavior**: Empirical CPU measurements exhibited two small deviations from an idealized piecewise-linear Roofline:
+  1. Latency increased from `B = 1` (`3.37 ms`) to `B = 2` (`5.45 ms`) before dropping to `3.66 ms` at `B = 4`.
+  2. Achieved throughput dipped slightly from `B = 128` (`57.91 GFLOP/s`) to `B = 256` (`51.70 GFLOP/s`) before reaching `66.84 GFLOP/s` at `B = 512`.
+- **Root Cause**:
+  1. BLAS dispatches `B = 1` to dedicated matrix-vector kernels (`SGEMV`, no packing overhead), whereas `B >= 2` enters general `SGEMM` kernels with fixed cache-tiling packing overhead that amortizes for `B >= 4`.
+  2. The `2048 x 2048` FP32 weight matrix occupies `16 MB`; crossing L2/L3 cache residency thresholds and OS scheduling jitter introduces minor step effects on host CPUs.
+
+---
+
+## Scope Limitations
+
+1. `Exp C` benchmarks host CPU silicon (no CUDA GPU present on this machine); GPU Tensor Core Roofline profiling (`BF16`/`FP8`) can be executed directly with the same script when a GPU is available.
+2. Full language-model pretraining comparisons of Muon vs AdamW with $\mu$P width scaling are deferred to `T03_optimization`.

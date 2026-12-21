@@ -5,10 +5,23 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "principia"
 version = "0.1.0"
-description = "First-principles, zero-skip paper replications of frontier LLMs: from-scratch Python/PyTorch labs, break-it failure tests, and honest mistake logs."
+description = "First-principles numerical primitives, paper replications, and statistical evaluation utilities for frontier language models."
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
+keywords = ["llm", "mechanistic-interpretability", "optimization", "evaluation", "reproducibility", "pytorch"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = []
 
 [project.optional-dependencies]
@@ -21,9 +34,22 @@ viz = [
 ]
 dev = [
     "pytest>=7.4",
+    "ruff>=0.4",
+]
+all = [
+    "numpy>=1.23",
+    "torch>=2.1",
+    "matplotlib>=3.7",
+    "pytest>=7.4",
 ]
 
+[project.scripts]
+principia = "principia.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.pytest.ini_options]
-testpaths = ["tracks"]
+testpaths = ["tests", "tracks"]
 python_files = ["test_*.py"]
 addopts = "-q"

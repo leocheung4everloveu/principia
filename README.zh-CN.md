@@ -1,0 +1,57 @@
+# Principia
+
+[English](./README.md) | 简体中文
+
+**Principia** 是一个面向前沿大语言模型底层机制的开源数值工具库与可复现论文实验套件。
+
+项目由两层耦合资产构成：
+1. **可安装核心库（`src/principia/`）**：提供经过单元测试验证的通用数值与评测原语，覆盖谱正交化（Muon）、信息论与 Schulman `k1`/`k2`/`k3` 估计器、位级 `bfloat16` 舍入与 Roofline 计算器、以及统计评测工具（Wilson 区间、Cohen $\kappa$、无偏 `pass@k`、配对 McNemar 检验）。
+2. **模块化论文复现单元（`tracks/`）**：按 8 条开放研究主线（`T00`–`T07`，不限篇数）推进，严格锚定公开一手文献，覆盖优化几何、信息论、硬件浮点物理、Transformer 残差流电路、后训练 RLVR、机制可解释性、推理服务与对抗安全。每个单元均包含零依赖标准库验算、从零 PyTorch 复现、假设破坏对照实验、序列化实测数据与复现偏差记录。
+
+---
+
+## 安装与使用
+
+核心包与 Tier 1 数值验算仅依赖 Python 标准库（`>= 3.8`）；PyTorch 与 Matplotlib 作为可选依赖支持 Tier 2 复现与绘图。
+
+```bash
+# 安装核心库与 CLI（零外部依赖）
+pip install -e .
+
+# 安装完整复现、绘图与测试依赖
+pip install -e ".[all]"
+```
+
+### CLI 命令
+
+```bash
+# 查看所有已完成复现单元
+principia list
+
+# 运行指定单元（可选 Tier 1 / Tier 2 / 全部）
+principia run T00/001 --tier 1
+principia run T00/002 --tier all
+
+# 运行全仓自动化验收测试（核心库 + 全部复现 Track）
+principia verify
+```
+
+---
+
+## 已完成单元（完整路线见 [ROADMAP.md](./ROADMAP.md)）
+
+| 单元 | 主题 | 主要一手文献 | 代码 | 偏差与局限记录 |
+| :--- | :--- | :--- | :--- | :--- |
+| [`T00/001`](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/README.md) | 高维测度集中、玩具叠加态、Newton–Schulz 谱正交化与秩-1 消融 | Vershynin (2018); Elhage et al. (2022); Jordan (2024); Arditi et al. (2024) | [Tier 1](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/pure_python_labs.py) · [Tier 2](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/pytorch_replication.py) | [MISTAKES.md](./tracks/T00_primitives/001_high_dim_geometry_svd_ns/MISTAKES.md) |
+| [`T00/002`](./tracks/T00_primitives/002_info_theory_kl_and_bayes/README.md) | 前/反向 KL 动力学、Schulman `k1`/`k2`/`k3` 梯度定理与稀缺基率验证器边界 | Shannon (1948); Cover & Thomas (2006); Schulman (2020); Gu et al. (2024); Shao et al. (2024) | [Tier 1](./tracks/T00_primitives/002_info_theory_kl_and_bayes/pure_python_labs.py) · [Tier 2](./tracks/T00_primitives/002_info_theory_kl_and_bayes/pytorch_replication.py) | [MISTAKES.md](./tracks/T00_primitives/002_info_theory_kl_and_bayes/MISTAKES.md) |
+| [`T00/003`](./tracks/T00_primitives/003_optimization_bf16_and_roofline/README.md) | 优化器旋转几何（AdamW vs Muon）、`bfloat16` 浮点物理与本机 Roofline 实测 | Boyd & Vandenberghe (2004); Loshchilov & Hutter (2019); Jordan (2024); Goldberg (1991); Williams et al. (2009) | [Tier 1](./tracks/T00_primitives/003_optimization_bf16_and_roofline/pure_python_labs.py) · [Tier 2](./tracks/T00_primitives/003_optimization_bf16_and_roofline/pytorch_replication.py) | [MISTAKES.md](./tracks/T00_primitives/003_optimization_bf16_and_roofline/MISTAKES.md) |
+| [`T00/004`](./tracks/T00_primitives/004_control_eval_and_pass_k/README.md) | 闭环控制阻尼、Goodhart 过优化、GRPO 沉默组零梯度、Wilson 区间与 McNemar 功效 | Gao et al. (2023); Shao et al. (2024); Liu et al. (2025); Chen et al. (2021); Yao et al. (2024) | [Tier 1](./tracks/T00_primitives/004_control_eval_and_pass_k/pure_python_labs.py) · [Tier 2](./tracks/T00_primitives/004_control_eval_and_pass_k/pytorch_replication.py) | [MISTAKES.md](./tracks/T00_primitives/004_control_eval_and_pass_k/MISTAKES.md) |
+
+---
+
+## 工程规范与协议
+
+- 复现验收标准与贡献流程见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+- 安全响应策略见 [SECURITY.md](./SECURITY.md)。
+- 版本变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
+- 开源协议：[MIT License](./LICENSE)。

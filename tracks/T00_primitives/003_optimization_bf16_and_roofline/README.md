@@ -1,6 +1,6 @@
 # `T00/003`：优化器旋转几何（AdamW vs Muon）、IEEE-754 `BF16` 浮点物理与本机硅片 Roofline 实测
 
-> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [上一单元 `T00/002`](../002_info_theory_kl_and_bayes/README.md) · [本单元错题本](./MISTAKES.md)
+> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [上一单元 `T00/002`](../002_info_theory_kl_and_bayes/README.md) · [偏差与局限日志](./MISTAKES.md)
 
 ---
 
@@ -53,9 +53,8 @@ $$I(B) = \frac{2 B d^2}{b(d^2 + 2 B d)} \xrightarrow{B \ll d} \frac{2 B}{b}$$
 
 运行命令（Python 3.8.10, PyTorch 2.4.1, `seed=42`）：
 ```bash
-python3 tracks/T00_primitives/003_optimization_bf16_and_roofline/pure_python_labs.py
-python3 tracks/T00_primitives/003_optimization_bf16_and_roofline/pytorch_replication.py
-pytest -v
+principia run T00/003 --tier all
+principia verify T00/003
 ```
 
 ### 3.1 Tier 1 纯 Python 零依赖实验摘要（0.13 秒）
@@ -119,6 +118,6 @@ pytest -v
 
 ---
 
-## 四、踩坑与认知修正
+## 四、实证偏差与局限记录
 
-本单元实机运行过程里暴露出 **3 个极具价值的理论边界与系统微架构发现**（含：为何神谕 `SGD+Momentum` 在纯二次型上能赢 Muon、为什么 `Exp B` 第一版差点调错 `lr` 导致连 FP32 都没怎么动、以及实机 CPU 上 `B=1 (GEMV)` 与 `B=2 (GEMM)` 微内核切换导致的局部非单调），全部详录在 [**MISTAKES.md**](./MISTAKES.md)。
+本单元复现过程中的边界分析与实机测量现象（包括纯凸二次型上神谕 `SGD+Momentum` 优于 Muon 的原因、`Exp B` 初始学习率尺度校准，以及本机 CPU 上 `SGEMV` 与 `SGEMM` 内核切换引起的 `B=1 -> B=2` 延迟非单调现象），均记录于 [**MISTAKES.md**](./MISTAKES.md)。

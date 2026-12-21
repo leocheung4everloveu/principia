@@ -1,6 +1,6 @@
 # `T00/004`：控制论闭环阻尼、Goodhart 过优化、GRPO 沉默组零梯度与统计评测分辨率
 
-> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [上一单元 `T00/003`](../003_optimization_bf16_and_roofline/README.md) · [本单元错题本](./MISTAKES.md)
+> 导航：[仓库总纲](../../../README.md) · [路线图](../../../ROADMAP.md) · [上一单元 `T00/003`](../003_optimization_bf16_and_roofline/README.md) · [偏差与局限日志](./MISTAKES.md)
 
 ---
 
@@ -48,9 +48,8 @@
 
 运行命令（Python 3.8.10, PyTorch 2.4.1, `seed=42`）：
 ```bash
-python3 tracks/T00_primitives/004_control_eval_and_pass_k/pure_python_labs.py
-python3 tracks/T00_primitives/004_control_eval_and_pass_k/pytorch_replication.py
-pytest -v
+principia run T00/004 --tier all
+principia verify T00/004
 ```
 
 ### 3.1 Tier 1 纯 Python 零依赖实验摘要（0.14 秒）
@@ -108,6 +107,6 @@ pytest -v
 
 ---
 
-## 四、踩坑与认知修正
+## 四、实证偏差与局限记录
 
-本单元实战过程中撞破了 **2 个极具统计深度的坑**（含：第一版 `Exp A` 里仅 `1.5%` 极端离群点把 Pearson 相关从 `+0.88` 一脚踹成 `-0.571`，以及 Gao et al. 对数公式在 $d \to 0^+$ 处斜率发散导致实测峰值与拟合峰值错位），全部详录在 [**MISTAKES.md**](./MISTAKES.md)。
+本单元复现过程中的统计与拟合偏差（包括 `Exp A` 中极端尾端离群点对 Pearson 相关系数的符号反转效应，以及 Gao et al. 对数函数形式在 $d \to 0^+$ 处导数发散导致的拟合峰值左移），均记录于 [**MISTAKES.md**](./MISTAKES.md)。

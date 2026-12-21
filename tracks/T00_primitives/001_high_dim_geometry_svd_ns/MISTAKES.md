@@ -1,49 +1,44 @@
-# `T00/001` 错题本与证伪日志（MISTAKES & FALSIFICATION LOG）
+# `T00/001` Empirical Discrepancies & Limitations Log
 
-> **核心信条**：只写“顺利跑通”的报告是表演；把“第一次为什么错、假设怎么被打脸、修完又发现了什么新现象”写透，才是真正的研究成长。
-
----
-
-## Mistake #1 · 直觉翻车：以为「特征方向 $\cos(u, r) = 0.8$ 时，秩-1 消融必然打崩 Utility」
-
-- **最初错误假设**：在设计 `Exp C` 第一版时，我设置了高信噪比（信号幅值 `1.6`、噪声 `0.25`）与独立标签（`y_util ⊥ y_ref`），断言当 $\cos(u, r) = 0.8$ 时，消融 $\hat{r}$ 一定会让 Utility 准确率大跌（`pytest` 里写死了 `assert corr["util_drop"] > 0.15`）。
-- **实测打脸**：跑完第一版，`cos = 0.0` 到 `cos = 0.8` 整条曲线上的 Utility 全部是 **`1.000 -> 1.000`（下降 `0.000`）**，单元测试直接报红！
-- **根因解剖（线性代数补课）**：
-  1. 当输入为 $x = A s_u (\cos\theta\,\hat{r} + \sin\theta\,u_\perp) + A s_r \hat{r} + \epsilon$ 且 $s_u \perp s_r$ 时，如果分类器沿着 $u$ 读出，会被巨幅干扰项 $A s_r \cos\theta$ 污染；因此**梯度下降会自动把权重旋转到严格正交于 $\hat{r}$ 的斜投影方向 $w_u \propto u_\perp$**！
-  2. 只要残余正交信号幅值 $A \sin\theta$ 仍远大于噪声 $\sigma_\epsilon$（第一版中 $1.6 \times 0.6 = 0.96 \gg 0.25$，信噪比高达 `3.84σ`），去掉 $\hat{r}$ 分量对已经学会读 $u_\perp$ 的 MLP 毫无影响！
-- **二次实验的意外收获（去偏效应）**：
-  把实验改造成 Regime 1（$\rho = 0$）vs Regime 2（训练期标签相关 $\rho = 0.75$，测试集平衡 $\rho = 0$）并在 $\cos \in [0.0, 0.99]$ 上扫频后，发现了更深刻的规律：
-  1. 在 $\cos = 0.0, \rho = 0.75$ 时，秩-1 消融非但没伤 Utility，反而把平衡测试集上的 Utility 从 **`94.8%` 拉升到了 `97.7%`**——因为它一刀砍掉了训练期学到的「用拒答特征走捷径」伪相关！
-  2. 真正的附带损伤（Collateral Damage）发生在 $\sin\theta \cdot A / \sigma_\epsilon \lesssim 1$ 的强共线区（$\cos \ge 0.85$），在 $\cos = 0.99$ 时 Utility 从 `77.5%` 暴跌至 `56.0%`（`-21.5%`）。
+Record of implementation defects, counterintuitive experimental outcomes, and scope limitations encountered during the replication of `T00/001`.
 
 ---
 
-## Mistake #2 · 实验配置坑：复现《Toy Models of Superposition》卡死在 `10/20` 个特征
+## 1. Non-Orthogonal Rank-1 Ablation Under Independent Labels (`Exp C`)
 
-- **现象**：第一版 `Exp A` 直接照搬原论文某个示例的陡峭重要性衰减 $I_i = 0.7^i$（在 $n=20$ 时第 20 个特征权重仅 $0.7^{19} = 0.0011$），叠加 $S = 0.98$ 与仅 `1800` 步恒定学习率 Adam，结果 `rep` 死死停在 `10/20`（`mean_D_i = 0.496`, `max|off_diag| = 1.012`），`pytest` 断言 `>= 14` 失败。
-- **意外看懂的几何真相**：
-  - `10/20` 并不是“训练坏了”，而是精确落入了 **$m=5$ 维空间里的 5 组反向对跖点（5 Digons，$2m=10$）**——每一对特征点积为 `-1.0`，刚好被 $\operatorname{ReLU}$ 完美清零无干扰，而尾部 $I_{10..19} \le 0.028$ 的梯度太微弱，在有限步数内没动力打破 5 组 Digon 的局域极小值！
-- **修正**：将衰减调整为温和的 $I_i = 0.95^i$ 并加入余弦学习率退火（`CosineAnnealingLR`）跑 `2200` 步，立刻完整复现了 Elhage et al. (2022) 的**三阶段相变**：`5/20`（纯正交）$\to$ `10/20`（5 组 Digon）$\to$ `16/20` $\to$ `18/20`（高密多面体叠加）。
-
----
-
-## Mistake #3 · 数值收敛步数拍脑袋：低估了三次 Newton–Schulz 在 $\kappa=20$ 下的步数
-
-- **现象**：在 `Lab 2A` 里，我凭直觉断言经典三次 NS 跑 `8` 步就能把 $\kappa=20$ 压到 `< 1.05`，实测第 8 步时 $\sigma_2 = 0.8888$、$\kappa = 1.1251$，断言失败。
-- **手算复盘**：经 Frobenius 归一化后 $\sigma_2(0) = 1/\sqrt{20^2 + 1} \approx 0.0499$。小奇异值区每步按 $\le 1.5\times$ 放大，需要 $\lceil \log_{1.5}(1 / 0.05) \rceil \approx 8$ 步才刚刚摸到 `0.89`，再加 `2` 步（共 `10` 步）靠二次收敛才骤降至 `0.9995`（$\kappa = 1.0005$）。
-- **深刻对比**：同一初始点，Muon 五次迭代第 `5` 步就把 $\kappa$ 砸到了 `1.09`，但第 `5`–`10` 步始终在 `[0.68, 1.13]` 之间来回振荡，**不会收敛到精确的 `1.0`**——在把算法写进优化器前，绝不能把 Muon 的 5 步迭代误当成“精确 SVD 替代品”。
+- **Initial Hypothesis**: Under `cos(u_utility, r_refusal) = 0.8`, projecting out the refusal direction `r_hat` from the first linear layer (`W' = W - (W r_hat) r_hat^T`) would degrade utility accuracy by more than 15 percentage points.
+- **Observed Behavior**: In the initial high-SNR configuration (`signal_amp = 1.6`, `noise_std = 0.25`, independent labels), utility accuracy remained `1.000 -> 1.000` across `cos in [0.0, 0.8]`.
+- **Root Cause**: With statistically independent labels (`y_util ⊥ y_ref`), reading along `u = cos(theta) r_hat + sin(theta) u_perp` introduces large interference from `r_hat`. Gradient descent therefore rotates the utility readout onto the orthogonal complement `u_perp`. As long as the residual orthogonal SNR `(A * sin(theta)) / sigma_eps` stays well above `1`, removing `r_hat` leaves the learned classifier invariant.
+- **Resolution & Follow-Up Finding**: Sweeping `cos` through `[0.0, 0.99]` at `noise_std = 0.55` across both independent (`rho = 0.0`) and correlated training labels (`rho = 0.75`, evaluated on balanced test data) isolated two distinct regimes:
+  1. At `cos = 0.0, rho = 0.75`, rank-1 ablation *improved* balanced-test utility (`94.8% -> 97.7%`) by removing the spurious training-time shortcut along `r_hat`.
+  2. Significant collateral utility loss occurs once `sin(theta)` approaches the noise floor (`cos >= 0.85`), reaching `-21.5 pp` (`77.5% -> 56.0%`) at `cos = 0.99`.
 
 ---
 
-## Mistake #4 · 系统性能坑：PyTorch CPU 默认 OpenMP 线程在微型矩阵上慢了 `10×+`
+## 2. Digon Local Equilibrium in Toy Superposition (`Exp A`)
 
-- **现象**：在无 GPU 的多核 Linux 宿主机上，运行 `Exp C`（仅仅是 `(2000, 64) @ (64, 48)` 的微型 MLP）居然卡住超过 2 分钟。
-- **根因**：PyTorch CPU 默认开启全部物理核 OpenMP 线程池，对微小矩阵乘法，线程同步和 futex 锁竞争开销远超计算本身。
-- **修复**：在 `pytorch_replication.py` 顶部检测到无 CUDA 时显式调用 `torch.set_num_threads(1)`，整套 `Exp A + B + C` + 绘图总耗时从 `> 5 分钟` 直接降到 **`20.9 秒`**，全套 `pytest` 降至 **`8.3 秒`**。
+- **Observed Behavior**: Using steep importance decay `I_i = 0.7^i` (`n = 20, m = 5`) with constant-LR Adam for 1,800 steps stalled at `10/20` represented features (`mean D_i = 0.496`, `max |off_diag| = 1.012`), failing the high-density superposition assertion (`>= 14/20`).
+- **Root Cause**: `10/20` corresponds to five antipodal digon pairs (`2m = 10`, dot product `-1.0`), where `ReLU` eliminates cross-feature interference completely. For `i >= 10`, `0.7^i <= 0.028` produces negligible gradients relative to escaping the five-digon local minimum within 1,800 steps.
+- **Resolution**: Switching to milder decay `I_i = 0.95^i` with cosine learning-rate annealing over 2,200 steps reproduced all three regimes from Elhage et al. (2022): dedicated orthogonal axes (`5/20`), antipodal digons (`10/20`), and polytope superposition (`16/20` at `S = 0.90`, `18/20` at `S = 0.97`).
 
 ---
 
-## 本单元仍未覆盖的开放边界（留待后续 Track 深入）
+## 3. Iteration Count for Cubic vs Quintic Newton–Schulz (`Lab 2A`)
 
-1. **真实 Transformer 激活中的多方向叠加**：`Exp C` 仅在 2 层 MLP 合成特征上验证了单方向消融；真实 LLM 中拒答机制可能跨多层分布在低维子空间（而非严格秩-1），且存在后层“自我修复（Hydra Effect）”，留待 `T05_mech_interp` 在真实微型 Transformer 上实证。
-2. **Muon 在完整语言模型训练中的动态收益**：`Exp B` 验证了单步静态矩阵的谱压缩特性；Muon 相对 AdamW 的真实 Loss-per-FLOP 收益与学习率缩放耦合（$\mu$P），留待 `T03_optimization/002_muon_pretraining_micro_lm` 实训对照。
+- **Observed Behavior**: At initial condition number `kappa = 20`, 8 steps of classic cubic Newton–Schulz reached `sigma_2 = 0.8888` (`kappa = 1.125`), missing an initial `< 1.05` test threshold.
+- **Root Cause**: After Frobenius normalization, `sigma_2(0) = 1 / sqrt(401) ~ 0.0499`. In the small-singular-value regime `f_3(s) ~ 1.5 s`, reaching `~0.9` requires `ceil(log_{1.5}(1 / 0.05)) ~ 8` steps; two additional quadratic-convergence steps (10 total) bring `kappa` to `1.0005`.
+- **Contrast with Muon Quintic**: The 5-step quintic polynomial compresses `kappa` to `1.09` by step 5, but intentionally oscillates within `[0.68, 1.13]` rather than converging monotonically to `1.0`. It should be treated as a fast spectral preconditioner, not an exact SVD substitute.
+
+---
+
+## 4. CPU Thread Contention on Small Matrices
+
+- **Observed Behavior**: Running `Exp C` (small `(2000, 64) @ (64, 48)` GEMMs) on a multi-core CPU host with default PyTorch OpenMP threading exceeded 5 minutes due to futex synchronization overhead.
+- **Resolution**: Explicitly invoking `torch.set_num_threads(1)` when CUDA is unavailable reduced total `pytorch_replication.py` runtime to ~21 s and unit tests to ~8.5 s.
+
+---
+
+## Scope Limitations
+
+1. `Exp C` uses a two-layer MLP with synthetic linear features; multi-layer residual streams in real transformers can exhibit distributed subspaces and downstream self-repair (Hydra effect), deferred to `T05_mech_interp`.
+2. `Exp B` evaluates static single-matrix spectral compression; end-to-end training dynamics of Muon vs AdamW on language models are deferred to `T03_optimization`.
