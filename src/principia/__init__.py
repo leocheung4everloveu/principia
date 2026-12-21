@@ -33,6 +33,12 @@ from principia.numerics import (
     kv_cache_bytes_per_token,
     roofline_linear_layer,
 )
+from principia.scaling import (
+    chinchilla_loss,
+    chinchilla_optimal_allocation,
+    fit_isoflop_parabola,
+    fit_power_law_log10,
+)
 
 __all__ = [
     "__version__",
@@ -50,6 +56,10 @@ __all__ = [
     "bf16_ulp",
     "kv_cache_bytes_per_token",
     "roofline_linear_layer",
+    "chinchilla_loss",
+    "chinchilla_optimal_allocation",
+    "fit_isoflop_parabola",
+    "fit_power_law_log10",
     "wald_ci",
     "wilson_ci",
     "cohen_kappa_2x2",

@@ -166,6 +166,36 @@ def test_linear_attn_deltanet_chunkwise_wy_equivalence() -> None:
     assert float((s_r - s_w).abs().max().item()) < 1e-5
 
 
+def test_scaling_and_mup_core_primitives() -> None:
+    # 1. Exact Chinchilla Lagrange optimum & parabola recovery
+    opt = pr.chinchilla_optimal_allocation(compute_flops=5.76e23)
+    assert abs(opt["exponent_a"] - (0.28 / 0.62)) < 1e-12
+    assert abs(opt["exponent_b"] - (0.34 / 0.62)) < 1e-12
+    # Optimal allocation beats 4x over-parameterized model at identical compute
+    n_over = opt["n_opt"] * 4.0
+    d_under = opt["d_opt"] / 4.0
+    assert pr.chinchilla_loss(n_over, d_under) > opt["loss_opt"] + 0.02
+
+    xs = [8.0, 8.5, 9.0, 9.5, 10.0]
+    ys = [0.4 * (x - 9.2) ** 2 + 2.1 for x in xs]
+    fit = pr.fit_isoflop_parabola(xs, ys)
+    assert abs(fit["log10_n_opt"] - 9.2) < 1e-9
+    assert abs(fit["loss_opt"] - 2.1) < 1e-9
+
+    # 2. muP Coordinate Check: SP explodes linearly with width, muP stays O(1)
+    from principia.mup import run_mup_coordinate_check
+
+    torch.manual_seed(0)
+    x_p = torch.randn(32, 16)
+    y_p = torch.randint(0, 8, (32,))
+    sp_res = run_mup_coordinate_check((64, 512), "sp", base_lr=1e-3, x_probe=x_p, y_probe=y_p, n_steps=4)
+    mup_res = run_mup_coordinate_check((64, 512), "mup", base_lr=1e-3, x_probe=x_p, y_probe=y_p, n_steps=4)
+    sp_growth = sp_res[512]["delta_out_logits"] / sp_res[64]["delta_out_logits"]
+    mup_growth = mup_res[512]["delta_out_logits"] / mup_res[64]["delta_out_logits"]
+    assert sp_growth > 10.0
+    assert 0.5 < mup_growth < 1.5
+
+
 def test_eval_primitives() -> None:
     w_lo, w_hi = pr.wald_ci(20, 20)
     assert w_lo == w_hi == 1.0

@@ -21,7 +21,7 @@ Principia is organized into eight open-ended tracks (`T00`–`T07`). Units are a
 - [x] `003_deltanet_and_hybrid_capacity_wall` — Gated DeltaNet chunkwise WY parallelization, dynamic key overwrite, fixed-state capacity wall, and 3:1 hybrid attention.
 
 ## `T03_optimization` — Scaling Laws, $\mu$P & Pretraining Stability
-- [ ] `001_chinchilla_isoflop_and_mup` — IsoFLOP curve fitting, width-scaling instability, and $\mu$P hyperparameter transfer across widths.
+- [x] `001_chinchilla_isoflop_and_mup` — IsoFLOP curve fitting, width-scaling instability, and $\mu$P hyperparameter transfer across widths.
 - [ ] `002_muon_pretraining_micro_lm` — Controlled AdamW vs Muon comparison on a micro language model with QK-Norm and WSD scheduling.
 
 ## `T04_posttraining` — Data Engines, Preference Alignment & RLVR
