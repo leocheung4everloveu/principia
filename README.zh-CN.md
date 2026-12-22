@@ -5,7 +5,7 @@
 **Principia** 是一个面向前沿大语言模型底层机制的开源数值工具库与可复现论文实验套件。
 
 项目由两层耦合资产构成：
-1. **可安装核心库（`src/principia/`）**：提供经过单元测试验证的通用数值与评测原语，覆盖谱正交化（Muon）、信息论与 Schulman `k1`/`k2`/`k3` 估计器、位级 `bfloat16` 舍入与 Roofline 计算器、以及统计评测工具（Wilson 区间、Cohen $\kappa$、无偏 `pass@k`、配对 McNemar 检验）。
+1. **可安装核心库（`src/principia/`）**：提供经过单元测试验证的通用数值与评测原语，覆盖谱正交化（Muon）、信息论与 Schulman `k1`/`k2`/`k3` 估计器、位级 `bfloat16` 舍入与 Roofline 计算器、零依赖数据引擎原语（字节级 BPE、MinHash LSH、BM25 与 RRF）、以及统计评测工具（Wilson 区间、Cohen $\kappa$、无偏 `pass@k`、配对 McNemar 检验）。
 2. **模块化论文复现单元（`tracks/`）**：按 8 条开放研究主线（`T00`–`T07`，不限篇数）推进，严格锚定公开一手文献，覆盖优化几何、信息论、硬件浮点物理、Transformer 残差流电路、后训练 RLVR、机制可解释性、推理服务与对抗安全。每个单元均包含零依赖标准库验算、从零 PyTorch 复现、假设破坏对照实验、序列化实测数据与复现偏差记录。
 
 ---
@@ -54,6 +54,7 @@ principia verify
 | [`T02/003`](./tracks/T02_efficiency/003_deltanet_and_hybrid_capacity_wall/README.md) | Gated DeltaNet 分块并行 WY、动态键覆写、固定状态容量墙与 3:1 混合注意力 | Katharopoulos et al. (2020); Schlag et al. (2021); Yang et al. (2024, 2025); Jelassi et al. (2024) | [Tier 1](./tracks/T02_efficiency/003_deltanet_and_hybrid_capacity_wall/pure_python_labs.py) · [Tier 2](./tracks/T02_efficiency/003_deltanet_and_hybrid_capacity_wall/pytorch_replication.py) | [MISTAKES.md](./tracks/T02_efficiency/003_deltanet_and_hybrid_capacity_wall/MISTAKES.md) |
 | [`T03/001`](./tracks/T03_optimization/001_chinchilla_isoflop_and_mup/README.md) | Chinchilla IsoFLOP 计算最优缩放律与 $\mu$P 跨宽度坐标检验及超参零样本迁移 | Kaplan et al. (2020); Hoffmann et al. (2022); Besiroglu et al. (2024); Yang et al. (2022) | [Tier 1](./tracks/T03_optimization/001_chinchilla_isoflop_and_mup/pure_python_labs.py) · [Tier 2](./tracks/T03_optimization/001_chinchilla_isoflop_and_mup/pytorch_replication.py) | [MISTAKES.md](./tracks/T03_optimization/001_chinchilla_isoflop_and_mup/MISTAKES.md) |
 | [`T03/002`](./tracks/T03_optimization/002_muon_pretraining_micro_lm/README.md) | Hybrid Muon + AdamW 预训练（Moonlight RMS 匹配）、逐头 QK-Norm 稳态与 WSD 无地平线调度 | Jordan et al. (2024); Liu et al. (2025); Dehghani et al. (2023); Hu et al. (2024) | [Tier 1](./tracks/T03_optimization/002_muon_pretraining_micro_lm/pure_python_labs.py) · [Tier 2](./tracks/T03_optimization/002_muon_pretraining_micro_lm/pytorch_replication.py) | [MISTAKES.md](./tracks/T03_optimization/002_muon_pretraining_micro_lm/MISTAKES.md) |
+| [`T04/001`](./tracks/T04_posttraining/001_bpe_minhash_and_hybrid_rrf/README.md) | 字节级 BPE 词元税与预分词边界、MinHash LSH 去重对微语言模型泛化/记忆化的影响、以及 BM25+Dense 倒数排名融合 | Sennrich et al. (2016); Radford et al. (2019); Broder (1997); Lee et al. (2022); Robertson & Zaragoza (2009); Cormack et al. (2009) | [Tier 1](./tracks/T04_posttraining/001_bpe_minhash_and_hybrid_rrf/pure_python_labs.py) · [Tier 2](./tracks/T04_posttraining/001_bpe_minhash_and_hybrid_rrf/pytorch_replication.py) | [MISTAKES.md](./tracks/T04_posttraining/001_bpe_minhash_and_hybrid_rrf/MISTAKES.md) |
 
 ---
 

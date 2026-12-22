@@ -297,6 +297,56 @@ def test_circuits_module_path_expansion_and_copying_score() -> None:
     assert abs(float(rq[0, 0, 17].norm().item()) - float(q_vec.norm().item())) < 1e-5
 
 
+def test_data_engine_bpe_minhash_bm25_and_rrf() -> None:
+    # 1. Byte-level BPE: exact lossless UTF-8 round-trip across ASCII, code, CJK, emoji
+    corpus = [
+        "def attention(q, k, v): return softmax(q @ k.T) @ v\n" * 6,
+        "The dog. The dog, the dog! The quick brown dog runs.\n" * 6,
+        "大语言模型的数据引擎需要无损分词与去重管线。🚀\n" * 6,
+    ]
+    bpe = pr.ByteLevelBPE(pretokenize=True)
+    bpe.train(corpus, vocab_size=340)
+    assert bpe.vocab_size == 340
+    probes = [
+        "Hello world! def f(x): return x + 1",
+        "语言模型分词测试：无损编解码🎯🔥",
+        "unseen_symbol_Ω≈√π_2026",
+    ]
+    for s in probes:
+        ids = bpe.encode(s)
+        assert bpe.decode(ids) == s
+    stats = pr.bpe_compression_stats(bpe, corpus)
+    assert stats["bytes_per_token"] > 2.0 and stats["roundtrip_exact_rate"] == 1.0
+
+    # 2. MinHash + LSH deduplication
+    docs = [
+        "transformers use multi-head self attention across sequence positions",
+        "transformers use multi-head self attention across sequence positions!",
+        "completely unrelated recipe for baking sourdough bread with wild yeast",
+    ]
+    dedup = pr.deduplicate_corpus_minhash(docs, shingle_k=5, bands=16, rows=8, verify_jaccard=0.7)
+    assert dedup["kept_indices"] == [0, 2]
+    assert dedup["dropped_indices"] == [1]
+    assert abs(pr.lsh_collision_prob(0.0, 16, 8) - 0.0) < 1e-12
+    assert abs(pr.lsh_collision_prob(1.0, 16, 8) - 1.0) < 1e-12
+
+    # 3. BM25 + scale-invariant RRF
+    kb = [
+        "error code ERR_KV_OOM_4096 occurs during paged attention allocation",
+        "semantic overview of memory pressure in neural sequence decoding",
+        "guide to planting autumn vegetables in temperate soil",
+    ]
+    bm25 = pr.BM25Index(kb)
+    lex = bm25.search("ERR_KV_OOM_4096 allocation", top_k=3)
+    assert len(lex) == 1 and lex[0][0] == 0 and lex[0][1] > 0.0
+    assert bm25.search("nonexistent_zero_overlap_token", top_k=3) == []
+    dense_mock = [(1, 0.91), (0, 0.72), (2, 0.05)]
+    rrf = pr.reciprocal_rank_fusion([lex, dense_mock], k=60, top_k=3)
+    assert rrf[0][0] == 0  # rank 1 in BM25 + rank 2 in Dense wins RRF
+    m = pr.retrieval_metrics([d for d, _ in rrf], {0}, ks=(1, 3))
+    assert m["mrr"] == 1.0 and m["recall@1"] == 1.0
+
+
 def test_cli_list_runs_cleanly() -> None:
     root = Path(__file__).resolve().parents[1]
     res = subprocess.run(

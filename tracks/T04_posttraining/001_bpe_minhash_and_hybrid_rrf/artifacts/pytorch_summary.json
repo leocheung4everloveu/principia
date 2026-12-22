@@ -1,0 +1,702 @@
+{
+  "exp_a": {
+    "vocab_sizes": [
+      256,
+      300,
+      360,
+      440,
+      540,
+      660
+    ],
+    "curves": {
+      "en_dominant": {
+        "en": [
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 324.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 1.0,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 256.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 218.0,
+            "bytes_per_token": 1.4862385321100917,
+            "tokens_per_char": 0.6728395061728395,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 300.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 185.0,
+            "bytes_per_token": 1.7513513513513514,
+            "tokens_per_char": 0.5709876543209876,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 360.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 172.0,
+            "bytes_per_token": 1.8837209302325582,
+            "tokens_per_char": 0.5308641975308642,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 440.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 157.0,
+            "bytes_per_token": 2.0636942675159236,
+            "tokens_per_char": 0.4845679012345679,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 540.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 145.0,
+            "bytes_per_token": 2.2344827586206897,
+            "tokens_per_char": 0.44753086419753085,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 660.0
+          }
+        ],
+        "code": [
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 185.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 1.0,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 256.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 161.0,
+            "bytes_per_token": 1.1490683229813665,
+            "tokens_per_char": 0.8702702702702703,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 300.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 143.0,
+            "bytes_per_token": 1.2937062937062938,
+            "tokens_per_char": 0.772972972972973,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 360.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 137.0,
+            "bytes_per_token": 1.3503649635036497,
+            "tokens_per_char": 0.7405405405405405,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 440.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 135.0,
+            "bytes_per_token": 1.3703703703703705,
+            "tokens_per_char": 0.7297297297297297,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 540.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 135.0,
+            "bytes_per_token": 1.3703703703703705,
+            "tokens_per_char": 0.7297297297297297,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 660.0
+          }
+        ],
+        "zh": [
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 241.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 3.0125,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 256.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 241.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 3.0125,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 300.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 241.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 3.0125,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 360.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 237.0,
+            "bytes_per_token": 1.0168776371308017,
+            "tokens_per_char": 2.9625,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 440.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 237.0,
+            "bytes_per_token": 1.0168776371308017,
+            "tokens_per_char": 2.9625,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 540.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 237.0,
+            "bytes_per_token": 1.0168776371308017,
+            "tokens_per_char": 2.9625,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 660.0
+          }
+        ]
+      },
+      "balanced": {
+        "en": [
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 324.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 1.0,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 256.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 251.0,
+            "bytes_per_token": 1.2908366533864541,
+            "tokens_per_char": 0.7746913580246914,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 300.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 230.0,
+            "bytes_per_token": 1.4086956521739131,
+            "tokens_per_char": 0.7098765432098766,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 360.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 204.0,
+            "bytes_per_token": 1.588235294117647,
+            "tokens_per_char": 0.6296296296296297,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 440.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 191.0,
+            "bytes_per_token": 1.6963350785340314,
+            "tokens_per_char": 0.5895061728395061,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 540.0
+          },
+          {
+            "total_bytes": 324.0,
+            "total_chars": 324.0,
+            "total_tokens": 172.0,
+            "bytes_per_token": 1.8837209302325582,
+            "tokens_per_char": 0.5308641975308642,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 660.0
+          }
+        ],
+        "code": [
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 185.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 1.0,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 256.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 158.0,
+            "bytes_per_token": 1.1708860759493671,
+            "tokens_per_char": 0.8540540540540541,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 300.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 145.0,
+            "bytes_per_token": 1.2758620689655173,
+            "tokens_per_char": 0.7837837837837838,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 360.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 138.0,
+            "bytes_per_token": 1.3405797101449275,
+            "tokens_per_char": 0.745945945945946,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 440.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 132.0,
+            "bytes_per_token": 1.4015151515151516,
+            "tokens_per_char": 0.7135135135135136,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 540.0
+          },
+          {
+            "total_bytes": 185.0,
+            "total_chars": 185.0,
+            "total_tokens": 129.0,
+            "bytes_per_token": 1.434108527131783,
+            "tokens_per_char": 0.6972972972972973,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 660.0
+          }
+        ],
+        "zh": [
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 241.0,
+            "bytes_per_token": 1.0,
+            "tokens_per_char": 3.0125,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 256.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 213.0,
+            "bytes_per_token": 1.1314553990610328,
+            "tokens_per_char": 2.6625,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 300.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 190.0,
+            "bytes_per_token": 1.268421052631579,
+            "tokens_per_char": 2.375,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 360.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 178.0,
+            "bytes_per_token": 1.353932584269663,
+            "tokens_per_char": 2.225,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 440.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 162.0,
+            "bytes_per_token": 1.4876543209876543,
+            "tokens_per_char": 2.025,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 540.0
+          },
+          {
+            "total_bytes": 241.0,
+            "total_chars": 80.0,
+            "total_tokens": 157.0,
+            "bytes_per_token": 1.535031847133758,
+            "tokens_per_char": 1.9625,
+            "roundtrip_exact_rate": 1.0,
+            "vocab_size": 660.0
+          }
+        ]
+      }
+    },
+    "final_zh_fertility_en_dominant": 2.9625,
+    "final_zh_fertility_balanced": 1.9625,
+    "final_en_fertility_en_dominant": 0.44753086419753085,
+    "zh_tax_reduction_pct": 33.755274261603375,
+    "word_level_oov_combined": 0.42777777777777776,
+    "word_level_oov_by_domain": {
+      "en": 0.7142857142857143,
+      "code": 0.3793103448275862,
+      "zh": 0.3125
+    },
+    "bpe_oov_rate": 0.0,
+    "bpe_roundtrip_exact": true
+  },
+  "exp_b": {
+    "scurve_empirical": {
+      "b32_r4": [
+        [
+          0.14942528735632185,
+          0.05,
+          0.015830484876261264
+        ],
+        [
+          0.2987012987012987,
+          0.175,
+          0.22567230265682336
+        ],
+        [
+          0.4492753623188406,
+          0.85,
+          0.735806098503191
+        ],
+        [
+          0.6,
+          0.975,
+          0.9882238254216146
+        ],
+        [
+          0.7543859649122807,
+          1.0,
+          0.9999963616019363
+        ],
+        [
+          0.8867924528301887,
+          1.0,
+          0.9999999999999593
+        ],
+        [
+          0.941747572815534,
+          1.0,
+          1.0
+        ]
+      ],
+      "b16_r8": [
+        [
+          0.14942528735632185,
+          0.0,
+          3.976600572608291e-06
+        ],
+        [
+          0.2987012987012987,
+          0.0,
+          0.001013468992547839
+        ],
+        [
+          0.4492753623188406,
+          0.05,
+          0.02623144258025989
+        ],
+        [
+          0.6,
+          0.375,
+          0.23739955038556326
+        ],
+        [
+          0.7543859649122807,
+          0.8,
+          0.8301776068488973
+        ],
+        [
+          0.8867924528301887,
+          1.0,
+          0.9995525528813358
+        ],
+        [
+          0.941747572815534,
+          1.0,
+          0.9999998003019812
+        ]
+      ],
+      "b8_r16": [
+        [
+          0.14942528735632185,
+          0.0,
+          4.938272013532696e-13
+        ],
+        [
+          0.2987012987012987,
+          0.0,
+          3.2128004701093005e-08
+        ],
+        [
+          0.4492753623188406,
+          0.0,
+          2.204385004767051e-05
+        ],
+        [
+          0.6,
+          0.0,
+          0.0022546607577371702
+        ],
+        [
+          0.7543859649122807,
+          0.15,
+          0.08470519676713295
+        ],
+        [
+          0.8867924528301887,
+          0.8,
+          0.7177921642902835
+        ],
+        [
+          0.941747572815534,
+          0.975,
+          0.9789377162160657
+        ]
+      ]
+    },
+    "raw_corpus_size": 2160,
+    "exact_string_dedup_size": 2148,
+    "minhash_dedup_size": 1203,
+    "canary_copies_injected": 948,
+    "canary_copies_removed_by_minhash": 948,
+    "clean_docs_false_dropped": 9,
+    "raw_lm": {
+      "steps": [
+        0,
+        15,
+        30,
+        45,
+        60,
+        75,
+        90,
+        105,
+        120
+      ],
+      "val_loss": [
+        4.333668231964111,
+        3.1829209327697754,
+        2.8687915802001953,
+        2.375014305114746,
+        2.136678695678711,
+        1.9879437685012817,
+        1.963130235671997,
+        1.9237812757492065,
+        1.890678882598877
+      ],
+      "canary_loss": [
+        4.328206539154053,
+        2.713365077972412,
+        1.0152184963226318,
+        0.3581518530845642,
+        0.24451765418052673,
+        0.23178036510944366,
+        0.18129947781562805,
+        0.18689221143722534,
+        0.162211611866951
+      ],
+      "final_val_loss": 1.890678882598877,
+      "final_val_ppl": 6.623863980973988,
+      "final_canary_loss": 0.162211611866951,
+      "final_canary_ppl": 1.1761090936310614,
+      "memorization_gap": 1.728467270731926
+    },
+    "dedup_lm": {
+      "steps": [
+        0,
+        15,
+        30,
+        45,
+        60,
+        75,
+        90,
+        105,
+        120
+      ],
+      "val_loss": [
+        4.333668231964111,
+        2.708211660385132,
+        2.282430410385132,
+        1.9249123334884644,
+        1.7434648275375366,
+        1.6914535760879517,
+        1.7121224403381348,
+        1.6700856685638428,
+        1.66395902633667
+      ],
+      "canary_loss": [
+        4.328206539154053,
+        4.608081340789795,
+        5.172852516174316,
+        5.1878981590271,
+        5.413399696350098,
+        5.583179950714111,
+        5.169806480407715,
+        5.3040618896484375,
+        5.1096367835998535
+      ],
+      "final_val_loss": 1.66395902633667,
+      "final_val_ppl": 5.280173865968246,
+      "final_canary_loss": 5.1096367835998535,
+      "final_canary_ppl": 165.6101916106248,
+      "memorization_gap": -3.4456777572631836
+    }
+  },
+  "exp_c": {
+    "n_documents": 96,
+    "n_queries_total": 72,
+    "results_by_slice": {
+      "lexical_id": {
+        "bm25": {
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "recall@5": 1.0
+        },
+        "dense": {
+          "mrr": 0.3500992063492063,
+          "recall@1": 0.16666666666666666,
+          "recall@5": 0.625
+        },
+        "naive_raw_sum": {
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "recall@5": 1.0
+        },
+        "hybrid_rrf": {
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "recall@5": 1.0
+        }
+      },
+      "semantic_paraphrase": {
+        "bm25": {
+          "mrr": 0.2873093681917211,
+          "recall@1": 0.0,
+          "recall@5": 0.22916666666666666
+        },
+        "dense": {
+          "mrr": 1.0,
+          "recall@1": 0.125,
+          "recall@5": 0.625
+        },
+        "naive_raw_sum": {
+          "mrr": 0.4861111111111111,
+          "recall@1": 0.0,
+          "recall@5": 0.4791666666666667
+        },
+        "hybrid_rrf": {
+          "mrr": 1.0,
+          "recall@1": 0.125,
+          "recall@5": 0.578125
+        }
+      },
+      "mixed_hybrid": {
+        "bm25": {
+          "mrr": 0.3319113756613757,
+          "recall@1": 0.0,
+          "recall@5": 0.625
+        },
+        "dense": {
+          "mrr": 0.588938492063492,
+          "recall@1": 0.4166666666666667,
+          "recall@5": 0.8333333333333334
+        },
+        "naive_raw_sum": {
+          "mrr": 0.31286375661375665,
+          "recall@1": 0.08333333333333333,
+          "recall@5": 0.5416666666666666
+        },
+        "hybrid_rrf": {
+          "mrr": 0.5552579365079365,
+          "recall@1": 0.375,
+          "recall@5": 0.875
+        }
+      },
+      "overall": {
+        "bm25": {
+          "mrr": 0.5397402479510323,
+          "recall@1": 0.3333333333333333,
+          "recall@5": 0.6180555555555556
+        },
+        "dense": {
+          "mrr": 0.6463458994708996,
+          "recall@1": 0.2361111111111111,
+          "recall@5": 0.6944444444444444
+        },
+        "naive_raw_sum": {
+          "mrr": 0.5996582892416229,
+          "recall@1": 0.3611111111111111,
+          "recall@5": 0.6736111111111112
+        },
+        "hybrid_rrf": {
+          "mrr": 0.8517526455026457,
+          "recall@1": 0.5,
+          "recall@5": 0.8177083333333334
+        }
+      }
+    },
+    "rrf_k_sweep": {
+      "1": {
+        "mrr": 0.8570932539682543,
+        "recall@1": 0.5138888888888888,
+        "recall@5": 0.7638888888888888
+      },
+      "5": {
+        "mrr": 0.8632275132275135,
+        "recall@1": 0.5138888888888888,
+        "recall@5": 0.7934027777777778
+      },
+      "10": {
+        "mrr": 0.8536044973544975,
+        "recall@1": 0.5,
+        "recall@5": 0.8177083333333334
+      },
+      "30": {
+        "mrr": 0.8517526455026457,
+        "recall@1": 0.5,
+        "recall@5": 0.8177083333333334
+      },
+      "60": {
+        "mrr": 0.8517526455026457,
+        "recall@1": 0.5,
+        "recall@5": 0.8177083333333334
+      },
+      "120": {
+        "mrr": 0.8517526455026457,
+        "recall@1": 0.5,
+        "recall@5": 0.8177083333333334
+      },
+      "250": {
+        "mrr": 0.8517526455026457,
+        "recall@1": 0.5,
+        "recall@5": 0.8194444444444444
+      }
+    },
+    "bm25_top1_score_max": 8.25135046486992,
+    "bm25_top1_score_mean": 6.078287908284736,
+    "dense_top1_score_max": 0.9990736246109009,
+    "dense_top1_score_mean": 0.9960821204715304
+  }
+}

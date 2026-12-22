@@ -5,6 +5,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- `principia.data_engine` zero-dependency module (`src/principia/data_engine.py`, re-exported at top level) providing `ByteLevelBPE`, `pretokenize_gpt2_like`, `bpe_compression_stats`, `extract_shingles`, `jaccard_similarity`, `make_minhash_permutations`, `minhash_signature`, `minhash_jaccard_estimate`, `lsh_collision_prob`, `lsh_threshold`, `MinHashLSH`, `deduplicate_corpus_minhash`, `tokenize_bm25`, `BM25Index`, `reciprocal_rank_fusion`, `naive_raw_score_fusion`, and `retrieval_metrics`.
+- `T04/001` (`tracks/T04_posttraining/001_bpe_minhash_and_hybrid_rrf/`): Byte-Level BPE boundary & cross-lingual fertility audit (`-33.8%` ZH token tax under balanced vocab; `0.0%` OOV vs `42.8%` word-level `<UNK>` collapse), MinHash $O(1/\sqrt{K})$ RMSE & LSH S-curves + Lee et al. (2022) Micro-LM deduplication (`948/948` near-duplicate canaries removed; val PPL `6.62 -> 5.28`, canary NLL `0.162 -> 5.110`), and contrastive Bi-Encoder + BM25 + Hybrid RRF (`0.852` overall MRR beating Dense `0.646`, Naive Raw Sum `0.600`, and BM25 `0.540`).
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

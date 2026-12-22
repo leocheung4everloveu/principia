@@ -6,6 +6,25 @@ from __future__ import annotations
 
 __version__ = "0.2.0"
 
+from principia.data_engine import (
+    BM25Index,
+    ByteLevelBPE,
+    MinHashLSH,
+    bpe_compression_stats,
+    deduplicate_corpus_minhash,
+    extract_shingles,
+    jaccard_similarity,
+    lsh_collision_prob,
+    lsh_threshold,
+    make_minhash_permutations,
+    minhash_jaccard_estimate,
+    minhash_signature,
+    naive_raw_score_fusion,
+    pretokenize_gpt2_like,
+    reciprocal_rank_fusion,
+    retrieval_metrics,
+    tokenize_bm25,
+)
 from principia.evals import (
     cohen_kappa_2x2,
     mcnemar_z_test,
@@ -67,4 +86,21 @@ __all__ = [
     "cohen_kappa_2x2",
     "unbiased_pass_at_k",
     "mcnemar_z_test",
+    "ByteLevelBPE",
+    "pretokenize_gpt2_like",
+    "bpe_compression_stats",
+    "extract_shingles",
+    "jaccard_similarity",
+    "make_minhash_permutations",
+    "minhash_signature",
+    "minhash_jaccard_estimate",
+    "lsh_collision_prob",
+    "lsh_threshold",
+    "MinHashLSH",
+    "deduplicate_corpus_minhash",
+    "tokenize_bm25",
+    "BM25Index",
+    "reciprocal_rank_fusion",
+    "naive_raw_score_fusion",
+    "retrieval_metrics",
 ]
