@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "principia"
-version = "0.2.0"
+version = "0.3.0"
 description = "First-principles numerical primitives, paper replications, and statistical evaluation utilities for frontier language models."
 readme = "README.md"
 requires-python = ">=3.8"
