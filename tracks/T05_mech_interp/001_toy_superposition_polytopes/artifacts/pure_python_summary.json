@@ -1,0 +1,136 @@
+{
+  "lab1": {
+    "s_crit_at_I1": 0.42857142857142855,
+    "max_boundary_residual": 1.3877787807814457e-17,
+    "linear_ever_superposes": false,
+    "boundary_table": [
+      {
+        "importance": 0.2,
+        "critical_sparsity": 0.7333333333333334,
+        "loss_diff_at_critical": 1.734723475976807e-18,
+        "below_phase": 0.0,
+        "above_phase": 1.0,
+        "linear_anti_vs_ded_ratio_above": 6.857142857142857
+      },
+      {
+        "importance": 0.4,
+        "critical_sparsity": 0.6,
+        "loss_diff_at_critical": 0.0,
+        "below_phase": 0.0,
+        "above_phase": 1.0,
+        "linear_anti_vs_ded_ratio_above": 4.516129032258064
+      },
+      {
+        "importance": 0.6,
+        "critical_sparsity": 0.52,
+        "loss_diff_at_critical": 6.938893903907228e-18,
+        "below_phase": 0.0,
+        "above_phase": 1.0,
+        "linear_anti_vs_ded_ratio_above": 3.7296037296037303
+      },
+      {
+        "importance": 0.8,
+        "critical_sparsity": 0.4666666666666666,
+        "loss_diff_at_critical": 1.3877787807814457e-17,
+        "below_phase": 0.0,
+        "above_phase": 1.0,
+        "linear_anti_vs_ded_ratio_above": 3.3333333333333335
+      },
+      {
+        "importance": 1.0,
+        "critical_sparsity": 0.42857142857142855,
+        "loss_diff_at_critical": 0.0,
+        "below_phase": 0.0,
+        "above_phase": 1.0,
+        "linear_anti_vs_ded_ratio_above": 3.0939226519337013
+      }
+    ]
+  },
+  "lab2": {
+    "max_tight_frame_conservation_err": 4.440892098500626e-16,
+    "tetrahedron_exact_cos": -0.3333333333333334,
+    "polytopes": {
+      "2d_orth_pair_n2": {
+        "m": 2.0,
+        "n": 2.0,
+        "expected_D_i": 1.0,
+        "computed_D_i": 1.0,
+        "total_dimensionality": 2.0,
+        "mean_pairwise_cos": 0.0,
+        "angle_max_err_deg": 90.0
+      },
+      "2d_triangle_n3": {
+        "m": 2.0,
+        "n": 3.0,
+        "expected_D_i": 0.6666666666666666,
+        "computed_D_i": 0.6666666666666665,
+        "total_dimensionality": 2.0,
+        "mean_pairwise_cos": -0.5,
+        "angle_max_err_deg": 5.684341886080802e-14
+      },
+      "2d_square_n4": {
+        "m": 2.0,
+        "n": 4.0,
+        "expected_D_i": 0.5,
+        "computed_D_i": 0.5,
+        "total_dimensionality": 2.0,
+        "mean_pairwise_cos": -0.3333333333333333,
+        "angle_max_err_deg": 0.0
+      },
+      "2d_pentagon_n5": {
+        "m": 2.0,
+        "n": 5.0,
+        "expected_D_i": 0.4,
+        "computed_D_i": 0.3999999999999999,
+        "total_dimensionality": 1.9999999999999996,
+        "mean_pairwise_cos": -0.25,
+        "angle_max_err_deg": 2.842170943040401e-14
+      },
+      "2d_hexagon_n6": {
+        "m": 2.0,
+        "n": 6.0,
+        "expected_D_i": 0.3333333333333333,
+        "computed_D_i": 0.33333333333333326,
+        "total_dimensionality": 1.9999999999999996,
+        "mean_pairwise_cos": -0.20000000000000004,
+        "angle_max_err_deg": 5.684341886080802e-14
+      },
+      "3d_tetrahedron_n4": {
+        "m": 3.0,
+        "n": 4.0,
+        "expected_D_i": 0.75,
+        "computed_D_i": 0.7499999999999999,
+        "total_dimensionality": 2.9999999999999996,
+        "mean_pairwise_cos": -0.3333333333333334,
+        "angle_max_err_deg": 0.0
+      },
+      "3d_octahedron_n6": {
+        "m": 3.0,
+        "n": 6.0,
+        "expected_D_i": 0.5,
+        "computed_D_i": 0.5,
+        "total_dimensionality": 3.0,
+        "mean_pairwise_cos": -0.2,
+        "angle_max_err_deg": 0.0
+      }
+    }
+  },
+  "lab3": {
+    "sparsity": 0.5,
+    "anticorrelated": {
+      "antipodal_mse": 0.0,
+      "dedicated_mse": 0.10409047184734438,
+      "antipodal_wins": true
+    },
+    "independent": {
+      "antipodal_mse": 0.08559326818251947,
+      "dedicated_mse": 0.10607491505435887,
+      "antipodal_wins": true
+    },
+    "correlated": {
+      "antipodal_mse": 0.33517580488856713,
+      "dedicated_mse": 0.10400932893027168,
+      "antipodal_wins": false
+    }
+  }
+}

@@ -51,6 +51,13 @@ from principia.info_theory import (
     posterior_purity,
     schulman_kl_estimators,
 )
+from principia.interp import (
+    feature_dimensionalities,
+    polytope_regularity_metrics,
+    tms_2in1_critical_importance,
+    tms_2in1_critical_sparsity,
+    tms_2in1_exact_losses,
+)
 from principia.numerics import (
     bf16_ulp,
     fp32_to_bf16_rne,
@@ -141,4 +148,9 @@ __all__ = [
     "exposure_bias_bounds",
     "bimodal_gaussian_kl_audit",
     "symmetric_int_quantize_list",
+    "tms_2in1_critical_sparsity",
+    "tms_2in1_critical_importance",
+    "tms_2in1_exact_losses",
+    "feature_dimensionalities",
+    "polytope_regularity_metrics",
 ]

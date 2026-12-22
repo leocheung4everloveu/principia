@@ -453,6 +453,37 @@ def test_distill_and_quant_primitives() -> None:
     assert float(token_kl_distill_loss(t_log, t_log, mode="forward_kl").item()) < 1e-6
 
 
+def test_mech_interp_superposition_primitives() -> None:
+    # 1. Exact 2-in-1 phase boundary S*(1) = 3/7 and ReLU necessity
+    assert abs(pr.tms_2in1_critical_sparsity(1.0) - (3.0 / 7.0)) < 1e-12
+    assert abs(pr.tms_2in1_critical_importance(3.0 / 7.0) - 1.0) < 1e-12
+    below = pr.tms_2in1_exact_losses(0.30, 1.0)
+    above = pr.tms_2in1_exact_losses(0.60, 1.0)
+    assert below["optimal_phase"] == "dedicated"
+    assert above["optimal_phase"] == "antipodal"
+    assert above["loss_antipodal_linear"] > above["loss_dedicated_relu"]
+
+    # 2. Tight-frame dimensionality conservation sum(D_i) == m
+    tri = [[math.cos(2 * math.pi * k / 3), math.sin(2 * math.pi * k / 3)] for k in range(3)]
+    fd = pr.feature_dimensionalities(tri)
+    assert abs(fd["total_dimensionality"] - 2.0) < 1e-12
+    assert all(abs(d - 2.0 / 3.0) < 1e-12 for d in fd["dimensionalities"])
+    reg = pr.polytope_regularity_metrics(tri)
+    assert reg["angle_max_err_deg"] < 1e-9
+
+    # 3. Batched PyTorch TMS training smoke test
+    from principia.superposition import compute_superposition_metrics_torch, train_batched_tms
+
+    sp = torch.tensor([0.10, 0.85])
+    imp = torch.ones(2, 2)
+    model, losses = train_batched_tms(2, 1, sp, imp, steps=400, batch_size=256, lr=0.04, seed=0)
+    m = compute_superposition_metrics_torch(model.W.detach())
+    # Low sparsity (0.10) stays dedicated (1 feature dropped); high sparsity (0.85) snaps antipodal!
+    assert float(m["norms"][0].min().item()) < 0.20
+    assert float(m["norms"][1].min().item()) > 0.70
+    assert float((model.W[1, 0, 0] * model.W[1, 0, 1]).item()) < -0.50
+
+
 def test_cli_list_runs_cleanly() -> None:
     root = Path(__file__).resolve().parents[1]
     res = subprocess.run(

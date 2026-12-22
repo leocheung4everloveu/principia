@@ -5,6 +5,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- `principia.interp` (zero-dep stdlib, re-exported at top level) and `principia.superposition` (PyTorch) modules providing `tms_2in1_critical_sparsity`, `tms_2in1_critical_importance`, `tms_2in1_exact_losses`, `feature_dimensionalities`, `polytope_regularity_metrics`, `BatchedToySuperposition`, `sample_sparse_features`, `compute_superposition_metrics_torch`, and `train_batched_tms`.
+- `T05/001` (`tracks/T05_mech_interp/001_toy_superposition_polytopes/`): Exact 2-in-1 TMS phase diagram (`99/225` ReLU superposed vs `0/225` Linear Break-It; `98.7%` above-boundary recall vs $S^*(I)=(2+I)/(2+5I)$), 2D/3D polytope crystallization (Square `0.33°`, Pentagon `0.47°`, 3D Octahedron `D=0.494`, `n=20,m=5` staircase `1.002 -> 0.203`), and correlation geometry (`Anti-Corr -1.000` / `MSE=5.35e-16` vs `Indep +0.000` vs `Corr +1.000`).
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

@@ -31,7 +31,7 @@ Principia is organized into eight open-ended tracks (`T00`–`T07`). Units are a
 - [x] `004_opd_reverse_kl_and_qat` — Offline SFT exposure bias vs on-policy reverse-KL distillation and 4-bit STE quantization-aware training.
 
 ## `T05_mech_interp` — Mechanistic Interpretability
-- [ ] `001_toy_superposition_polytopes` — Full phase diagram of feature geometry across sparsity and importance decay.
+- [x] `001_toy_superposition_polytopes` — Full phase diagram of feature geometry across sparsity and importance decay.
 - [ ] `002_sae_l1_vs_jumprelu` — $L_1$ vs JumpReLU sparse autoencoders on micro-Transformer activations; shrinkage bias and monosemanticity metrics.
 - [ ] `003_persona_vectors_and_steering` — Linear steering direction extraction, inference-time activation capping, and capability trade-off boundaries.
 
