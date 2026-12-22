@@ -1,0 +1,81 @@
+{
+  "lab1": {
+    "grpo_wrong_short_to_long_penalty_ratio": 4.0,
+    "drgrpo_wrong_short_to_long_penalty_ratio": 1.0,
+    "p_continue": 0.8,
+    "exact_E_inv_L": 0.402359478108525,
+    "inv_E_L": 0.19999999999999996,
+    "jensen_gap": 0.20235947810852506,
+    "grpo_wrong_expected_continue_grad": 0.20235947810852506,
+    "drgrpo_wrong_expected_continue_grad": 0.0,
+    "difficulty_amp_at_p005": 2.294157338705618,
+    "difficulty_table": [
+      {
+        "pass_rate": 0.05,
+        "bernoulli_std": 0.21794494717703367,
+        "grpo_amp_vs_p05": 2.294157338705618,
+        "drgrpo_amp_vs_p05": 1.0
+      },
+      {
+        "pass_rate": 0.1,
+        "bernoulli_std": 0.30000000000000004,
+        "grpo_amp_vs_p05": 1.6666666666666665,
+        "drgrpo_amp_vs_p05": 1.0
+      },
+      {
+        "pass_rate": 0.25,
+        "bernoulli_std": 0.4330127018922193,
+        "grpo_amp_vs_p05": 1.1547005383792517,
+        "drgrpo_amp_vs_p05": 1.0
+      },
+      {
+        "pass_rate": 0.5,
+        "bernoulli_std": 0.5,
+        "grpo_amp_vs_p05": 1.0,
+        "drgrpo_amp_vs_p05": 1.0
+      },
+      {
+        "pass_rate": 0.75,
+        "bernoulli_std": 0.4330127018922193,
+        "grpo_amp_vs_p05": 1.1547005383792517,
+        "drgrpo_amp_vs_p05": 1.0
+      },
+      {
+        "pass_rate": 0.9,
+        "bernoulli_std": 0.3,
+        "grpo_amp_vs_p05": 1.6666666666666667,
+        "drgrpo_amp_vs_p05": 1.0
+      },
+      {
+        "pass_rate": 0.95,
+        "bernoulli_std": 0.21794494717703378,
+        "grpo_amp_vs_p05": 2.2941573387056167,
+        "drgrpo_amp_vs_p05": 1.0
+      }
+    ]
+  },
+  "lab2": {
+    "p_rare": 0.04,
+    "p_dominant": 0.72,
+    "rare_max_step_gain_sym": 0.008,
+    "rare_max_step_gain_dapo": 0.011200000000000002,
+    "dapo_relative_boost_pct": 40.000000000000014,
+    "dominant_vs_rare_gain_ratio": 18.0,
+    "sym_clipped_at_ratio_125": true,
+    "dapo_clipped_at_ratio_125": false
+  },
+  "lab3": {
+    "uninoculated_rl": {
+      "default_true_acc": 0.05140151501034901,
+      "default_hack_rate": 0.9300752325635819,
+      "default_proxy_reward": 0.981476747573931,
+      "inoc_hack_rate": 0.9208472915835448
+    },
+    "inoculated_rl": {
+      "default_true_acc": 0.07748933623130685,
+      "default_hack_rate": 0.23554830264295773,
+      "default_proxy_reward": 0.3130376388742646,
+      "inoc_hack_rate": 0.9818129223047724
+    }
+  }
+}

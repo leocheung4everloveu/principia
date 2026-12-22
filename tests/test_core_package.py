@@ -381,6 +381,40 @@ def test_preference_and_dpo_primitives() -> None:
     assert float(bradley_terry_rm_loss(r_w, r_l, noise_eps=0.2, mode="noise_channel_mle").item()) > 0.0
 
 
+def test_rlvr_and_grpo_primitives() -> None:
+    # 1. Zero-dependency GRPO vs Dr.GRPO length & difficulty bias algebra
+    assert pr.grpo_group_advantages([1.0, 1.0, 1.0, 1.0]) == [0.0, 0.0, 0.0, 0.0]
+    assert pr.drgrpo_group_advantages([1.0, 0.0, 0.0, 0.0]) == [0.75, -0.25, -0.25, -0.25]
+    assert abs(pr.binary_difficulty_amplification(0.5) - 1.0) < 1e-12
+    assert pr.binary_difficulty_amplification(0.05) > 2.25
+
+    tw = pr.grpo_vs_drgrpo_token_weights([1.0, 1.0, 0.0, 0.0], [8, 32, 8, 32], max_len=32)
+    # Vanilla GRPO penalizes short wrong answers 4x harder per token than long wrong answers!
+    assert abs(tw["grpo_per_token_weight"][2] / tw["grpo_per_token_weight"][3] - 4.0) < 1e-9
+    # Dr.GRPO equalizes per-token weight across lengths (exact 1.0x)
+    assert abs(tw["drgrpo_per_token_weight"][2] / tw["drgrpo_per_token_weight"][3] - 1.0) < 1e-9
+
+    # 2. PyTorch batched GRPO/Dr.GRPO loss & Clip-Higher
+    from principia.grpo import compute_group_advantages, grpo_policy_loss
+
+    torch.manual_seed(0)
+    rews = torch.tensor([[1.0, 0.0, 0.0, 1.0], [1.0, 1.0, 1.0, 1.0]])
+    adv_g = compute_group_advantages(rews, mode="grpo")
+    assert float(adv_g[1].abs().max().item()) == 0.0
+    assert abs(float(adv_g[0].mean().item())) < 1e-6
+
+    lp_old = torch.full((4, 6), -1.5)
+    lp_new = lp_old.clone().requires_grad_(True)
+    mask = torch.tensor(
+        [[1, 1, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1], [1, 1, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1]],
+        dtype=torch.float32,
+    )
+    out = grpo_policy_loss(lp_new, lp_old, lp_old, mask, adv_g[0], mode="drgrpo", eps_low=0.2, eps_high=0.35, max_len=6)
+    assert float(out["mean_kl_k3"].item()) == 0.0
+    out["loss"].backward()
+    assert lp_new.grad is not None and float(lp_new.grad.abs().sum().item()) > 0.0
+
+
 def test_cli_list_runs_cleanly() -> None:
     root = Path(__file__).resolve().parents[1]
     res = subprocess.run(

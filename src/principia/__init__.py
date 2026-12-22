@@ -62,6 +62,13 @@ from principia.preference import (
     logit,
     sigmoid,
 )
+from principia.rlvr import (
+    binary_difficulty_amplification,
+    clipped_surrogate_scalar,
+    drgrpo_group_advantages,
+    grpo_group_advantages,
+    grpo_vs_drgrpo_token_weights,
+)
 from principia.scaling import (
     chinchilla_loss,
     chinchilla_optimal_allocation,
@@ -121,4 +128,9 @@ __all__ = [
     "bt_sample_multiplier",
     "bt_naive_mle_shrinkage",
     "dpo_scalar_loss",
+    "grpo_group_advantages",
+    "drgrpo_group_advantages",
+    "binary_difficulty_amplification",
+    "grpo_vs_drgrpo_token_weights",
+    "clipped_surrogate_scalar",
 ]
