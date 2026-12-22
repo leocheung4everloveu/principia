@@ -415,6 +415,44 @@ def test_rlvr_and_grpo_primitives() -> None:
     assert lp_new.grad is not None and float(lp_new.grad.abs().sum().item()) > 0.0
 
 
+def test_distill_and_quant_primitives() -> None:
+    # 1. Zero-dep exposure bias, bimodal KL & symmetric INT4 quantization
+    eb = pr.exposure_bias_bounds(step_error=0.05, horizon=20)
+    assert eb["offline_absorbing_expected_errors"] > eb["on_policy_expected_errors"] * 6.0
+
+    f_cov = pr.bimodal_gaussian_kl_audit(mu_s=0.0, sigma_s=3.06)
+    r_seek = pr.bimodal_gaussian_kl_audit(mu_s=3.0, sigma_s=0.60)
+    assert f_cov["student_valley_mass"] > 0.35 and r_seek["student_valley_mass"] < 0.01
+    assert r_seek["reverse_kl"] < f_cov["reverse_kl"]
+
+    # Outlier swamping vs groupwise INT4
+    w_out = [12.0] + [0.5 * ((i % 5) - 2) for i in range(63)]
+    q_pt = pr.symmetric_int_quantize_list(w_out, bits=4, group_size=None)
+    q_g16 = pr.symmetric_int_quantize_list(w_out, bits=4, group_size=16)
+    assert q_g16["sqnr_db"] > q_pt["sqnr_db"] + 6.0
+
+    # 2. PyTorch STE QAT vs No-STE zero-gradient Break-It & token KL
+    from principia.quant import QuantLinear, fake_quantize_symmetric_ste, token_kl_distill_loss
+
+    torch.manual_seed(0)
+    w_t = torch.randn(16, 16, requires_grad=True)
+    loss_ste = fake_quantize_symmetric_ste(w_t, bits=4, group_size=16, use_ste=True).pow(2).sum()
+    loss_ste.backward()
+    assert w_t.grad is not None and float(w_t.grad.abs().sum().item()) > 0.0
+
+    w_noste = torch.randn(16, 16, requires_grad=True)
+    loss_noste = fake_quantize_symmetric_ste(w_noste, bits=4, group_size=16, use_ste=False).pow(2).sum()
+    loss_noste.backward()
+    assert w_noste.grad is not None and float(w_noste.grad.abs().sum().item()) == 0.0
+
+    ql = QuantLinear(8, 8, bits=4, group_size=8, use_ste=True)
+    assert ql(torch.randn(2, 8)).shape == (2, 8)
+    s_log = torch.randn(4, 10)
+    t_log = torch.randn(4, 10)
+    assert float(token_kl_distill_loss(s_log, t_log, mode="reverse_kl").item()) >= 0.0
+    assert float(token_kl_distill_loss(t_log, t_log, mode="forward_kl").item()) < 1e-6
+
+
 def test_cli_list_runs_cleanly() -> None:
     root = Path(__file__).resolve().parents[1]
     res = subprocess.run(

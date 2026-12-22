@@ -25,6 +25,11 @@ from principia.data_engine import (
     retrieval_metrics,
     tokenize_bm25,
 )
+from principia.distill_quant import (
+    bimodal_gaussian_kl_audit,
+    exposure_bias_bounds,
+    symmetric_int_quantize_list,
+)
 from principia.evals import (
     cohen_kappa_2x2,
     mcnemar_z_test,
@@ -133,4 +138,7 @@ __all__ = [
     "binary_difficulty_amplification",
     "grpo_vs_drgrpo_token_weights",
     "clipped_surrogate_scalar",
+    "exposure_bias_bounds",
+    "bimodal_gaussian_kl_audit",
+    "symmetric_int_quantize_list",
 ]

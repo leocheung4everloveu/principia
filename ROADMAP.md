@@ -28,7 +28,7 @@ Principia is organized into eight open-ended tracks (`T00`–`T07`). Units are a
 - [x] `001_bpe_minhash_and_hybrid_rrf` — Byte-level BPE, MinHash LSH deduplication, and BM25 + dense Reciprocal Rank Fusion.
 - [x] `002_bradley_terry_noise_and_dpo` — Fisher information decay under label noise in Bradley-Terry models and DPO implicit reward drift.
 - [x] `003_grpo_drgrpo_and_reward_hacking` — Verifiable micro-environment GRPO/Dr.GRPO, reward hacking reproduction, and inoculation mitigation.
-- [ ] `004_opd_reverse_kl_and_qat` — Offline SFT exposure bias vs on-policy reverse-KL distillation and 4-bit STE quantization-aware training.
+- [x] `004_opd_reverse_kl_and_qat` — Offline SFT exposure bias vs on-policy reverse-KL distillation and 4-bit STE quantization-aware training.
 
 ## `T05_mech_interp` — Mechanistic Interpretability
 - [ ] `001_toy_superposition_polytopes` — Full phase diagram of feature geometry across sparsity and importance decay.
