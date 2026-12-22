@@ -52,6 +52,16 @@ from principia.numerics import (
     kv_cache_bytes_per_token,
     roofline_linear_layer,
 )
+from principia.preference import (
+    bt_fisher_info,
+    bt_naive_mle_shrinkage,
+    bt_prob,
+    bt_sample_multiplier,
+    dpo_scalar_loss,
+    log_sigmoid,
+    logit,
+    sigmoid,
+)
 from principia.scaling import (
     chinchilla_loss,
     chinchilla_optimal_allocation,
@@ -103,4 +113,12 @@ __all__ = [
     "reciprocal_rank_fusion",
     "naive_raw_score_fusion",
     "retrieval_metrics",
+    "sigmoid",
+    "log_sigmoid",
+    "logit",
+    "bt_prob",
+    "bt_fisher_info",
+    "bt_sample_multiplier",
+    "bt_naive_mle_shrinkage",
+    "dpo_scalar_loss",
 ]

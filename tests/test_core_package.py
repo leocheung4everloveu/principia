@@ -347,6 +347,40 @@ def test_data_engine_bpe_minhash_bm25_and_rrf() -> None:
     assert m["mrr"] == 1.0 and m["recall@1"] == 1.0
 
 
+def test_preference_and_dpo_primitives() -> None:
+    # 1. Zero-dependency Bradley-Terry Fisher Information exact laws
+    assert abs(pr.bt_fisher_info(0.0, noise_eps=0.0) - 0.25) < 1e-12
+    assert abs(pr.bt_fisher_info(0.0, noise_eps=0.25) - 0.0625) < 1e-12
+    assert abs(pr.bt_sample_multiplier(0.0, noise_eps=0.25) - 4.0) < 1e-12
+    # At eps=0.20, huge true margin delta=10 shrinks to ~logit(0.8)=ln(4)
+    assert abs(pr.bt_naive_mle_shrinkage(10.0, noise_eps=0.20) - math.log(4.0)) < 1e-3
+
+    # 2. Scalar DPO vs DPOP displacement penalty
+    dpo_plain = pr.dpo_scalar_loss(-6.0, -9.0, -5.0, -5.0, beta=0.2, dpop_lambda=0.0)
+    dpo_pos = pr.dpo_scalar_loss(-6.0, -9.0, -5.0, -5.0, beta=0.2, dpop_lambda=2.0)
+    assert dpo_plain["chosen_logp_delta"] == -1.0
+    assert dpo_pos["displacement_penalty"] == 2.0
+    assert dpo_pos["loss"] > dpo_plain["loss"]
+
+    # 3. PyTorch DPO & Bradley-Terry losses
+    from principia.dpo import bradley_terry_rm_loss, dpo_batch_loss, sequence_logprobs
+    from principia.optim import MicroLMConfig, MicroPretrainLM
+
+    torch.manual_seed(0)
+    lm = MicroPretrainLM(MicroLMConfig(vocab_size=24, d_model=32, n_heads=4, n_layers=1, max_seq_len=12))
+    seq_w = torch.randint(0, 24, (4, 10))
+    seq_l = torch.randint(0, 24, (4, 10))
+    lp_w = sequence_logprobs(lm, seq_w, prompt_len=4)
+    lp_l = sequence_logprobs(lm, seq_l, prompt_len=4)
+    assert lp_w.shape == (4,) and float(lp_w.max().item()) < 0.0
+    out = dpo_batch_loss(lp_w, lp_l, lp_w.detach(), lp_l.detach(), beta=0.1)
+    assert abs(float(out["loss"].item()) - math.log(2.0)) < 1e-6
+
+    r_w = torch.tensor([2.0, 1.5])
+    r_l = torch.tensor([0.0, 0.5])
+    assert float(bradley_terry_rm_loss(r_w, r_l, noise_eps=0.2, mode="noise_channel_mle").item()) > 0.0
+
+
 def test_cli_list_runs_cleanly() -> None:
     root = Path(__file__).resolve().parents[1]
     res = subprocess.run(
