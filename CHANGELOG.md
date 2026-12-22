@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
 ### Added
 - `principia.circuits` module (`src/principia/circuits.py`) providing from-scratch `MultiHeadCausalAttention`, `AttentionOnlyTransformer`, exact 1-layer residual-stream path expansion, `ov_copying_score`, `composition_scores` (Q/K/V), `previous_token_attention_score`, `induction_attention_score`, and RoPE primitives (`build_rope_frequencies`, `build_rope_cos_sin`, `apply_rope`, hot-swap `update_rope_scaling` for Naive/Linear PI/NTK/YaRN).
 - `T01/001` (`tracks/T01_circuits/001_attention_scaling_and_qk_ov/`): attention $1/\sqrt{d_k}$ Softmax Jacobian saturation, exact QK/OV path decomposition, causal head ablation, and weight-only OV copying circuit readout.
